@@ -1,0 +1,621 @@
+// Long Island Rail Road M3 (Budd / Transit America, 1984-86).
+// Parametric HO model for 3D printing, made for a 0.4 mm nozzle. Output is in millimetres.
+//
+// Prototype dimensions are in INCHES and pass through s().
+// Mechanical things (walls, clearances, screws) are in real MILLIMETRES.
+//
+// Axes: X along the car (cab face at 0, blind end at 1002 in), Y across, Z up from top of rail.
+// y>0 is the right side of the car, facing forward: the engineer's side.
+// Both cars of a married pair are this same car, coupled blind end to blind end.
+
+/* [What to render] */
+part = "assembly"; // [assembly, assembled, shell, interior, chassis, truck, wheels, truck_metal, wheels_metal]
+
+/* [Printing] */
+scale_ratio = 87.1;
+wall   = 1.3;    // shell thickness
+clr    = 0.25;   // chassis-to-shell clearance, per side
+line   = 0.45;   // narrowest raised or engraved line
+relief = 0.35;   // height of raised trim
+plate_angle = -45;   // the long parts lie diagonally on a 256 mm bed, clear of the front left corner
+
+/* [Hardware] */
+wheel_d     = 9.6;   // 33 in HO wheel tread, as on the R46
+rod_d       = 1.75;  // axle for the printed wheels: 1.75 mm filament
+journal_d   = 3.6;   // what turns in the truck: 3.6 = the spacer tube of the printed wheels.
+metal_d     = 2.38;  // shaft of a bought HO wheelset between its wheels, for truck_metal: 3/32 in. Some have 2.0 mm: measure yours.
+screw_pilot = 1.7;   // M2 self-tapping
+screw_clear = 2.4;
+screw_head  = 4.4;
+
+/* [Hidden] */
+$fn = 64;
+e = 0.01;
+function s(in) = in * 25.4 / scale_ratio;
+function s_in(mm) = mm * scale_ratio / 25.4;
+
+// ---- Prototype dimensions (inches) ----
+// [W] = published, [d] = scaled from the Budd M2 brochure drawing (same body), checked against
+// M3 photos, [P] = measured from photographs, [S] = simplified for printing. See RESEARCH.md.
+Lb      = 1002;    // cab face to blind end wall                    [d]
+L_dia   = 8.7;     // diaphragm frame beyond the end wall            [d]
+buf     = 4.5;     // buffer beam beyond the cab face                [d]
+H       = 156;     // 13' 0" over the roof                           [W]
+z_floor = 48;      // 4' 0"                                          [W]
+z_sill  = 40;      // bottom of the skirt: really 38 at the cab, 41-42 along the sides [S]
+truck_c = 714;     // 59' 6"                                         [d]
+wheelb  = 102;     // 8' 6"                                          [d]
+trucks  = [148.7, 148.7+truck_c];                                 // [d]
+doors   = [244.5, 767.5];                                         // [d][P]
+door_w  = 50;  door_t = 127.5;                                    // opening, top  [d]
+x_joint = 20.5;    // fiberglass cab end to stainless body           [d]
+z_belt  = [59, 79];                                               // mouldings     [P]
+z_drip  = 131;     // roof to side seam                              [d]
+win_z   = [87, 109.5];                                            // window frame  [P]
+wins    = [[59,176.6], [318,436], [451.5,566], [582.5,699], [842,959.5]]; // frames, front to rear [d]
+// Panes within a group, as fractions of its length: four panes, with a wide pillar in the middle
+panes   = [[.02,.205], [.265,.45], [.55,.735], [.795,.98]];
+
+floor_t = 2.0;                      // chassis thickness, mm
+zf      = s(z_floor);
+z_cb    = zf - floor_t;             // chassis underside, mm
+z_coup  = 11.52;                    // coupler box seat, mm: Kadee-type box near NMRA height
+z_piv   = 7.0;                      // truck pivot, mm
+ends_x  = [-s(buf), s(Lb+L_dia)];   // the two ends, for the couplers
+boss    = [5.2, 12.2, 3.8];         // shell screw blocks in the doorways: width, inner edge from the centre, height, mm
+y_scr   = 14.0;                     // shell screws, mm from the centre line
+
+// ================= Body envelope =================
+// A convex surface through measured points. The cross-section gives the half width at each height; the cab end is its
+// outline in plan, scaled to that width and set back by the profile of the face. So the corners run smoothly into the sides
+// and roof all the way up. body(g) moves every point by g along the surface normal, so the wall is even everywhere.
+facet_deg = 4;                      // the curves turn by at most about this much from one facet to the next
+sill_w = 57.5;                      // half width at the bottom of the skirt
+sect = [[55.13,30],[sill_w,z_sill],[61.05,55],[61.53,57],[62.25,61],[63,79],[62.4,95],[58.4,131],[57.3,135.5],[55,140],[51.5,144],
+        [46,147.8],[39.3,150.6],[30,152.9],[20,154.6],[10,155.65],[0,H]];
+function halfw(z) = lookup(z, [for (i=[0:7]) [sect[i][1], sect[i][0]]]);
+function unit(v) = v/norm(v);
+function cr(a,b) = a[0]*b[1]-a[1]*b[0];
+function turn(a,b) = abs(atan2(cr(a,b), a*b));
+// Curve through points p with directions d: a parabola between each two. Gives [point, direction] at each step
+function ctrl(a,da,b,db) = abs(cr(da,db))<1e-4 ? (a+b)/2 : a + da*cr(b-a,db)/cr(da,db);
+function curve(p, d, more=[]) = concat([for (i=[0:len(p)-2])
+    let(c=ctrl(p[i],d[i],p[i+1],d[i+1]), n=max(1, ceil(max(turn(d[i],d[i+1]), len(more)>0 ? more[i] : 0)/facet_deg)))
+      for (j=[0:n-1]) let(t=j/n) [p[i]*(1-t)*(1-t)+c*2*t*(1-t)+p[i+1]*t*t, unit((c-p[i])*(1-t)+(p[i+1]-c)*t)]],
+  [[p[len(p)-1], d[len(p)-1]]]);
+sect_d = [for (i=[0:len(sect)-1]) i==0 ? unit(sect[1]-sect[0]) : i==len(sect)-1 ? [-1,0]
+  : let(a=sect[i]-sect[i-1], b=sect[i+1]-sect[i]) unit(a*norm(b)/norm(a) + b*norm(a)/norm(b))];
+// Profile of the face: how far back at height z, and the slope of that. It tucks under at the bottom and rounds into the roof
+slope = 5;  z_brow = 133;  z_top = 154.6;
+function brow(z) = let(t=(34-sqrt(1156-40*(z-z_brow)))/20) [3*t*(1-t)+22*t*t, (3+38*t)/(34-20*t)];
+x_top = brow(z_top)[0] + 2*(H-z_top)*brow(z_top)[1];
+function prof(z) = z<z_sill ? [slope+(z_sill-z)*3*slope/19, -3*slope/19]
+  : z<59 ? [slope*pow((59-z)/19,3), -3*slope/19*pow((59-z)/19,2)]
+  : z<z_brow ? [0,0] : z<z_top ? brow(z)
+  : let(q=sqrt(max(0,(H-z)/(H-z_top))), m=brow(z_top)) [m[0]+(x_top-m[0])*(1-q), m[1]/max(q,1e-3)];
+sect_c = curve(sect, sect_d, [for (i=[0:len(sect)-2]) abs(atan(prof(sect[i+1][1])[1])-atan(prof(sect[i][1])[1]))]);   // the face turns as well
+// Cab end in plan, [back, out]: flat across the door, swept back, then round the corner into the side
+plan_a = [0, 0, 12.5, 24, 90];
+plan_c = curve([[0,0],[0,16],[2.53,34],[8.8,55.8],[17.4,63]], [for (a=plan_a) [sin(a),cos(a)]]);
+// One side of the skin, moved out by g: rings from the middle of the face round to the side, then on to the blind end
+function skin(g) = [for (c=sect_c) let(w=c[0][0]/63, z=c[0][1], dw=c[1][0]/63, dz=c[1][1], f=prof(z))
+  if (w>0) for (i=[0:len(plan_c)]) let(q=plan_c[min(i,len(plan_c)-1)], a=q[0], d=q[1],
+      n=unit([-d[1]*dz, d[0]*dz, d[1]*f[1]*dz + dw*(a[0]*d[1]-a[1]*d[0])]))
+    [i==len(plan_c) ? s(Lb)+g : s(f[0]+w*a[0])+g*n[0], s(w*a[1])+g*n[1], s(z)+g*n[2]]];
+module body(g=0, zb=s(z_sill)) {
+  h = skin(g);  p = concat(h, [for (v=h) [v[0],-v[1],v[2]]], [[s(x_top),0,s(H)+g], [s(Lb)+g,0,s(H)+g]]);
+  hull() intersection() {
+    hull() polyhedron(p, [[for (i=[0:len(p)-1]) i]]);
+    translate([-20,-50,zb]) cube([400,100,100]);
+  }
+}
+// Outline at the bottom of the skirt, the narrowest place: what the chassis has to pass through
+module foot2d(g) offset(delta=g) let(w=sill_w/63, h=[for (q=plan_c) [slope+w*q[0][0], w*q[0][1]]])
+  polygon(concat([for (v=h) v], [[Lb,sill_w],[Lb,-sill_w]], [for (i=[len(h)-1:-1:1]) [h[i][0],-h[i][1]]])*s(1));
+module cavity() {
+  body(-wall, zf);
+  translate([0,0,-1]) linear_extrude(zf+1+e) foot2d(-wall);
+}
+
+// ================= Helpers =================
+module rrect(w, h, r) offset(r) offset(-r) square([w,h], center=true);
+module rbox(x0, x1, z0, z1, r) translate([s((x0+x1)/2), s((z0+z1)/2)]) rrect(s(x1-x0), s(z1-z0), s(r));
+// 2D shape (car-side view, mm) pushed through both walls, or one
+module both_sides() rotate([90,0,0]) linear_extrude(60, center=true) children();
+module one_side(k) translate([0,k*15,0]) rotate([90,0,0]) linear_extrude(30, center=true) children();
+// 2D shape (across, up) pushed through the cab end, or the blind end
+module on_front(depth=6) translate([-3,0,0]) rotate([90,0,90]) linear_extrude(3+depth) children();
+module on_rear(depth=4)  translate([s(Lb)-depth,0,0]) rotate([90,0,90]) linear_extrude(depth+8) children();
+module ring(t) difference() { offset(t) children(); children(); }
+module inch(x, y, z) translate([s(x[0]),s(y[0]),s(z[0])]) cube([s(x[1]-x[0]),s(y[1]-y[0]),s(z[1]-z[0])]);
+module side(k) scale([1,k,1]) children();
+
+// ================= 2D outlines =================
+module door_2d(d) rbox(d-door_w/2, d+door_w/2, z_floor, door_t, 2.5);
+module door_win_2d(d) for (k=[-1,1]) rbox(d+k*12.6-7.3, d+k*12.6+7.3, 88, 121.5, 3);
+module win_2d(w) rbox(w[0], w[1], win_z[0], win_z[1], 3);
+function pane(w,i) = [w[0]+panes[i][0]*(w[1]-w[0]), w[0]+panes[i][1]*(w[1]-w[0])];
+module pane_2d(w,i) let(p=pane(w,i)) rbox(p[0], p[1], win_z[0]+1.3, win_z[1]-1.3, 1.6);
+// The traction motor air intake takes one pane of the middle group: the front one on the left side, the rear one on the right
+function louver(k) = k<0 ? 0 : 3;
+module cabwin_2d() rbox(24, 49, 84, 119, 3);
+module engineer_2d(in=0) translate([s(34.9),s(107)]) rrect(s(28-in),s(43.5-in),s(5));
+module storm_2d() translate([0,s((52.3+131.8)/2)]) rrect(s(30.4), s(79.5), .3);
+module storm_win_2d(in=0) translate([0,s(107.6)]) rrect(s(22-in), s(43.5-in), s(5));
+module rear_door_2d() translate([0,s(90)]) rrect(s(31), s(80), s(2));
+module rear_win_2d() translate([0,s(107)]) rrect(s(20), s(38), s(3));
+
+// ================= Shell =================
+module side_trim() intersection() {
+  body(relief);
+  union() {
+    both_sides() {
+      for (d=doors) ring(line) door_2d(d);
+      for (w=wins) ring(line) win_2d(w);
+      ring(line) cabwin_2d();
+      for (z=[83.6,119.4]) translate([s(26),s(z)-line/2]) square([s(z>100?36:32),line]);            // tracks of the sliding cab window
+      difference() {
+        for (z=concat(z_belt,[z_drip])) translate([s(x_joint),s(z)-line/2]) square([s(Lb-x_joint),line]);
+        for (d=doors) offset(s(1.5)) door_2d(d);
+      }
+      rbox(28, 45, 122.5, 128.5, 1.5);                                                              // number plate, for a decal
+      rbox(72, 78, 117.5, 126.5, .5);                                                               // three marker lights
+      translate([s(26),s(68)-line/2]) square([s(24),line]);                                         // grab handle
+      for (d=doors) translate([s(d-door_w/2-4.5),s(57)]) square([line,s(26)]);                      // grab rail ahead of each door
+      for (x=[91,120,Lb-91,Lb-120]) rbox(x-4, x+4, z_sill, z_sill+4.5, .8);                         // feet of the truck anchor brackets
+    }
+    translate([s(x_joint)-line/2,-50,0]) cube([line,100,100]);                                      // cab end joint, over the roof
+    for (i=[-9:9]) translate([s(x_joint),i*1.2-line/2,s(140)]) cube([s(Lb-x_joint),line,20]);       // corrugated roof
+  }
+}
+module roof_vents() intersection() {                                                               // small intakes on the roof shoulders
+  body(.6);
+  for (x=[64,286,716,938], k=[-1,1]) translate([s(x),k*s(48),s(146)]) cube([s(22),s(8),12], center=true);
+}
+module front_trim() {
+  intersection() {
+    body(relief);
+    union() {
+      on_front() {
+        ring(line) engineer_2d();
+        ring(line) storm_win_2d();
+        for (k=[-1,1], y=[32,45]) translate([k*s(y),s(68.2)]) circle(d=s(10));                      // lamp bezels
+        for (k=[-1,1]) translate([k*s(36),s(43.8)]) square([s(24),line], center=true);              // grab irons at the bottom
+        translate([s(18.6)-line/2,s(63)]) square([line,s(36)]);                                     // handrail beside the door
+        translate([0,s(z_sill)]) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[10,104],[-10,104],[-15.5,98]]*s(1)); // headlight mount
+      }
+      for (z=z_belt) translate([-5,-50,s(z)-line/2]) cube([s(x_joint)+5,100,line]);
+    }
+  }
+  // twin headlights
+  translate([s(.4),0,s(145.5)]) rotate([0,90,0]) linear_extrude(s(20)) rrect(s(11.5),s(18.5),s(2.5));
+  // buffer beam, down to the bed so that it needs no support
+  translate([-s(buf),-s(23),s(z_sill)]) cube([s(buf+7),s(46),s(9.5)]);
+}
+module rear_trim() {
+  difference() {                                                                                    // diaphragm frame round the end door
+    translate([s(Lb)-.2,-s(30),s(z_sill)]) cube([s(L_dia)+.2,s(60),s(143-z_sill)]);
+    translate([s(Lb)-5,-s(17),s(z_floor)]) cube([12,s(34),s(83)]);
+    translate([s(Lb)+1.0,-s(23),s(z_floor)]) cube([12,s(46),s(88)]);
+  }
+  translate([s(Lb)-.2,-s(17),s(z_floor)-.8]) cube([s(L_dia)+.2,s(34),.8]);                          // foot plate
+}
+module thresholds() for (d=doors, k=[-1,1]) translate([s(d),k*(s(halfw(z_floor))+.1),zf-.4]) cube([s(door_w+5),1.4,.8], center=true);
+module front_cuts() {
+  for (k=[-1,1]) translate([s(.4)-e,k*s(4.3),s(145.5)]) rotate([0,90,0]) cylinder(d=s(7.4), h=.45);           // twin headlights
+  on_front() { storm_win_2d(2); engineer_2d(2); }
+  difference() {
+    on_front() { ring(line) storm_2d();                                                             // storm door outline
+      ring(line) translate([-s(21.8),s(81)]) square([s(6.7)-line,s(43)], center=true); }            // locker for the safety chains
+    body(-.35, 0);
+  }
+  for (k=[-1,1], y=[32,45]) {
+    difference() { on_front() translate([k*s(y),s(68.2)]) circle(d=s(7)); body(-.35, 0); }
+    on_front() translate([k*s(y),s(68.2)]) circle(d=1);                                             // for fibre or a small LED
+  }
+}
+// openings for the coupler boxes, under the buffer beam and the diaphragm
+module coupler_cuts() for (x=[-5, s(Lb)-4]) translate([x,-s(19),0]) cube([10,s(38),s(41.2)]);
+// What the chassis seats against
+module mounts() {
+  intersection() {                                         // ledges along the walls; they stand out .7 mm, so they print without supports
+    difference() { body(-wall+.3, zf); translate([-5,-14.85,0]) cube([400,29.7,100]); }
+    for (w=wins) inch([w[0]+3,w[1]-3], [-70,70], [z_floor,z_floor+3.5]);
+  }
+  intersection() {                                         // screw blocks in the doorways
+    body(-wall+.3, zf);
+    for (d=doors, k=[-1,1]) side(k) translate([s(d)-boss[0]/2,boss[1],zf]) cube([boss[0],10,boss[2]]);
+  }
+}
+module screw_holes() for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=3.3);
+// Ceiling: solid from here up to the roof, which therefore needs no supports.
+// A flat strip between sloped coves along the car; flat and lower over the doors; flat in the cab.
+z_ceil = 132;  y_cove = 30;  g_cove = .8;  z_vest = 128.5;  z_cabc = 130.5;
+cab_x  = 50;                         // back of the cab
+function cove(y) = min(z_ceil, z_ceil - g_cove*(abs(y)-y_cove));
+flat_x = concat([[-20,cab_x,z_cabc]], [for (d=doors) [d-27,d+27,z_vest]]);
+module above(up=0) difference() {
+  translate([-20,0,0]) rotate([90,0,90]) linear_extrude(400) scale(s(1))
+    polygon([[-70,170],[-70,cove(70)+up],[-y_cove,z_ceil+up],[y_cove,z_ceil+up],[70,cove(70)+up],[70,170]]);
+  for (f=flat_x) inch([f[0],f[1]], [-80,80], [90,f[2]+up]);
+}
+module above_flat(up=0) for (f=flat_x) inch([f[0],f[1]], [-80,80], [f[2]+up,170]);
+module ceiling() intersection() { body(-wall+.2, zf); union() { above(); above_flat(); } }
+module panes_3d() {
+  // recessed field of each window group; panes cut right through, one of them a louver
+  difference() { both_sides() for (w=wins) win_2d(w); body(-relief, 0); }
+  for (k=[-1,1]) one_side(k) for (j=[0:4], i=[0:3]) if (!(j==2 && i==louver(k))) pane_2d(wins[j],i);
+  for (k=[-1,1]) difference() {
+    one_side(k) intersection() { pane_2d(wins[2],louver(k)); for (z=[win_z[0]+2:3.1:win_z[1]]) translate([0,s(z)]) square([400,line]); }
+    body(-relief-.35, 0);
+  }
+  both_sides() rbox(26, 47, 86, 117, 2.2);                 // cab side window
+}
+module shell() difference() {
+  union() {
+    difference() {
+      union() { body(); side_trim(); roof_vents(); front_trim(); thresholds(); }
+      cavity();
+      panes_3d();
+      both_sides() for (d=doors) door_2d(d);
+      front_cuts();
+      difference() { on_rear() ring(line) rear_door_2d(); translate([-20,-50,0]) cube([s(Lb)-.35+20,100,100]); }
+      on_rear() rear_win_2d();
+    }
+    rear_trim();
+    difference() {                                         // recessed door leaves
+      intersection() { body(-.5, zf+e); both_sides() for (d=doors) offset(.15) door_2d(d); }
+      body(-1.6, 0);
+      both_sides() for (d=doors) door_win_2d(d);
+      difference() { both_sides() for (d=doors) translate([s(d)-line/2,zf]) square([line,s(door_t-z_floor)]); body(-.9, 0); }
+    }
+    ceiling();
+    mounts();
+  }
+  screw_holes();
+  coupler_cuts();
+}
+
+// ================= Chassis =================
+// Underfloor equipment, placed from photographs of 9818 (right side), 9837 (right) and 8023 (left, Metro-North).
+// Positions are good to about 10 in. What most of the boxes are is not known: see RESEARCH.md.
+z_cbi = s_in(z_cb);
+module ebox(k, x, y, z0, z1=z_cbi+.5) side(k) inch(x, y, [z0,z1]);
+module cabinet(k, x, zb, n=1, latch=0) {
+  ebox(k, x, [18,49], zb);
+  w = (x[1]-x[0]-2)/n;
+  for (i=[0:n-1]) ebox(k, [x[0]+2+i*w, x[0]+i*w+w], [48,50.4], zb+2, 37.5);
+  if (latch>0) for (i=[1:latch]) ebox(k, [x[0]+i*(x[1]-x[0])/(latch+1)-1, x[0]+i*(x[1]-x[0])/(latch+1)+1], [49,51.6], 32);
+}
+// Resistor grids behind mesh, in two bays: rows of insulators show through
+module grids(k, x, zb=15) {
+  ebox(k, x, [18,46.5], zb);
+  xm = (x[0]+x[1])/2;
+  for (p=[x[0],xm-1,x[1]-2]) ebox(k, [p,p+2], [40,50], zb);
+  for (z=[zb,36.5]) ebox(k, x, [40,50], z, z+2);
+  w = (x[1]-x[0])/2;
+  for (b=[0,1], i=[0:7], z=[zb+4.3,zb+10.3,zb+16.3]) let(a=x[0]+b*w+4+i*6.2+(i>3?2:0)) ebox(k, [a,a+3.2], [46,48.8], z, z+3.6);
+}
+module mesh_box(k, x, zb) {
+  ebox(k, x, [18,47.5], zb);
+  for (p=[x[0],x[1]-2]) ebox(k, [p,p+2], [40,50], zb);
+  for (z=[zb,36.5]) ebox(k, x, [40,50], z, z+2);
+  for (i=[1:4]) ebox(k, x, [40,48.7], zb+i*4.4, zb+i*4.4+1.6);
+}
+module rod(a, b, d) hull() { translate(a*s(1)) sphere(d=d, $fn=24); translate(b*s(1)) sphere(d=d, $fn=24); }
+module bar(a, b, w=1.1) hull() for (p=[a,b]) translate(p*s(1)) cube(w, center=true);
+module ladder(k, x) side(k) {                          // just outside the reach of the wheels
+  for (p=x) bar([p,50.5,42], [p,50.5,18]);
+  for (z=[18,34]) bar([x[0],50.5,z], [x[1],50.5,z]);
+}
+module equipment() {
+  // right side, front to rear
+  ladder(1, [205,226]);
+  grids(1, [252,362]);
+  cabinet(1, [372,402], 25, latch=2);  ebox(1, [372,388], [30,47], 16);
+  ebox(1, [407,424], [30,42], 24);  side(1) translate([s(415.5),s(42),s(31)]) rotate([-90,0,0]) cylinder(d=s(12), h=s(6));
+  cabinet(1, [427,490], 14, latch=3);
+  mesh_box(1, [494,534], 14);
+  ebox(1, [571,585], [30,49], 18);
+  cabinet(1, [602,662], 16);
+  ebox(1, [672,712], [30,48], 32);
+  ladder(1, [715,737]);
+  // left side, front to rear
+  ladder(-1, [205,226]);
+  grids(-1, [257,367]);
+  ebox(-1, [420,437], [20,44], 26);
+  side(-1) translate([s(456),0,s(28)]) rotate([-90,0,0]) { cylinder(d=s(22), h=s(47)); cylinder(d=s(25), h=s(44)); }    // blower for the traction motors
+  side(-1) inch([446,466], [10,42], [30,z_cbi+.5]);
+  bar([515,-48,42], [515,-48,16]);  ebox(-1, [512,518], [30,48.5], 32);
+  mesh_box(-1, [574,611], 14);
+  ebox(-1, [614,646], [24,46], 29);  ebox(-1, [622,630], [36,48], 22);
+  cabinet(-1, [670,722], 14, n=2);
+  ladder(-1, [727,749]);
+}
+// What hangs from the body at each truck. The GSI trucks have inside bearings and turn under the bolster, so its
+// ends, the anchor rods and their V-shaped brackets do not turn with the wheels: they belong to the chassis here.
+// x is inches from the truck centre, toward the nearer end of the car.
+module truck_gear() for (k=[-1,1]) side(k) {
+  for (x=[29,58]) inch([x-3,x+3], [46,52], [38,z_cbi+.5]);                                            // V bracket
+  hull() { inch([26,32], [48,53.5], [36.5,39.3]); inch([44.5,49.5], [48.5,53.5], [21,24]); }
+  hull() { inch([55,61], [48,53.5], [36.5,39.3]); inch([44.5,49.5], [48.5,53.5], [21,24]); }
+  translate([s(47),s(48.3),s(21)]) rotate([-90,0,0]) cylinder(d=s(9), h=s(7));                        // its lower end
+  bar([47,51.5,21], [5,51.5,21]);                                                                     // anchor rod
+  difference() {                                                                                      // bolster end and air spring housing
+    union() { inch([-9,15], [36,52], [17,z_cbi+.5]); inch([-6,12], [51,54], [20,37]); }
+    inch([-4,1], [52.5,56], [23,33]);
+  }
+  bar([-9,52,14], [-36,52,14], 1.3);  inch([-9,8], [48,54.2], [11.8,17.5]);                           // third-rail shoe beam and shoe
+  inch([-35,-18], [50,61], [12,14.6]);
+  bar([-36,50.5,14], [-36,50.5,42]);
+}
+module at_truck(i) translate([s(trucks[i]),0,0]) scale([i==0?-1:1,1,1]) children();
+// Steel structure under the cab end: outline (across, up) in inches
+module pilot() {
+  translate([s(13),0,0]) rotate([90,0,90]) linear_extrude(1.6) scale(s(1)) difference() {
+    polygon([[-51,z_cbi+.5],[-49,34],[-44,24],[-33,24],[-28,6.6],[28,6.6],[33,24],[44,24],[49,34],[51,z_cbi+.5]]);
+    translate([-19.3,13.5]) square([38.6,60]);
+  }
+  for (k=[-1,1]) side(k) hull() { inch([14,17], [24,27], [14,z_cbi+.5]); inch([14,34], [24,27], [z_cbi-1,z_cbi+.5]); }  // gussets
+  for (k=[-1,1]) side(k) { bar([24,50,42], [24,50,27]); bar([39,50,42], [39,50,27]); inch([22.5,40.5], [46,56], [25.5,28.5]); } // steps
+}
+module chassis() difference() {
+  union() {
+    translate([0,0,z_cb]) linear_extrude(floor_t) foot2d(-wall-clr);
+    for (t=trucks) translate([s(t),0,z_piv]) cylinder(d=7, h=z_cb-z_piv+.2);
+    for (i=[0,1]) at_truck(i) truck_gear();
+    equipment();
+    pilot();
+    inch([236,776], [-7,7], [28,z_cbi+.5]);                 // centre spine: not on the real car, stiffens the floor
+    for (n=[0,1]) let(x=ends_x[n]) intersection() {         // coupler pads
+      translate([n==0 ? x : x-15, -5.2, z_coup]) cube([15,10.4,z_cb-z_coup+.2]);
+      translate([0,0,z_coup-1]) linear_extrude(3) foot2d(-wall-clr);
+    }
+  }
+  difference() {                                            // whatever reaches up inside the shell has to pass through the bottom of it
+    translate([-20,-50,s(z_sill)-.25]) cube([400,100,10]);
+    linear_extrude(30) foot2d(-wall-clr);
+  }
+  tip_sweep();                                              // room for pointed axles behind the brackets
+  for (t=trucks) translate([s(t),0,z_piv-1]) cylinder(d=screw_pilot, h=9);
+  for (n=[0,1]) translate([ends_x[n]+(n==0?9:-9),0,z_coup-1]) cylinder(d=screw_pilot, h=5);
+  for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,z_cb-1]) cylinder(d=screw_clear, h=5);
+}
+
+// ================= Interior =================
+// One drop-in tray, printed flat on its floor without supports. Seats, partitions, motor air ducts and cabs,
+// from the brochure's floor plan of the A car. Heights h are inches above the floor.
+yw   = 14.6;                         // half width of the tray, mm: clears the shell's ledges
+i_fl = .6;                           // floor, mm
+part_t = .85;                        // partitions, mm: two lines of a 0.4 nozzle
+sw   = 17;                           // seat width, inches: 19 in on the real car, less for the shell's thick walls
+module at_floor(x=0) translate([s(x),0,zf]) children();
+// Bench in section: depth out from the back, height. h: top of the back
+function seat_p(h, r=0) = [[0,0],[0,h-r],[4.6-r,h-r],[5.6-r,h-8],[4.8-r,h-9],[6.5-r,18-r],[25,19-r],[27-r,17],[27-r,13],[21-r,7],[21-r,0]] * s(1);
+// n seats side by side from the wall (or from skip seats in), back at x, facing dir. low: the aisle seat of a bench for three
+module bench(x, dir, k, n, skip=0, low=false) at_floor(x) side(k) {
+  translate([0,yw,0]) rotate([90,0,0]) scale([dir,1,1]) {
+    for (i=[skip:n-1]) let(h = low && i==n-1 ? 36 : 44) {
+      translate([0,0,i*s(sw)]) linear_extrude(s(sw)) polygon(seat_p(h, 1.1));
+      translate([0,0,i*s(sw)+.23]) linear_extrude(s(sw)-.46) polygon(seat_p(h));
+    }
+    if (low) translate([0,0,(n-1)*s(sw)]) linear_extrude(.5) polygon(seat_p(44));
+    translate([0,0,n*s(sw)-.1]) linear_extrude(.6) polygon([[2,0],[2,25],[20,25],[22,23],[19,12],[19,0]]*s(1));   // aisle end with armrest
+  }
+}
+// Top of anything that reaches the ceiling: it follows the shell's ceiling, .4 mm below it
+module under_ceiling() difference() {
+  body(-wall-.35, zf);
+  translate([0,0,-.4]) { above(); above_flat(); }
+}
+// Partition beside a door, between the wall and the aisle, with a pole at its edge and a frame for a poster
+module partition(x, k) {
+  at_floor(x) side(k) translate([-part_t/2,yw-s(36),0]) cube([part_t,s(36),40]);
+  at_floor(x) side(k) translate([0,yw-s(36),0]) cylinder(d=1.4, h=40, $fn=32);
+  at_floor(x) side(k) translate([-part_t/2-.3,yw-s(18.5),s(51)]) rotate([90,0,90]) linear_extrude(part_t+.6) ring(.5) square([s(22),s(28)], center=true);
+}
+module duct(x, k) at_floor() side(k) hull() {                // traction motor air, behind the louver
+  translate([s(x[0]),yw-s(15),0]) cube([s(x[1]-x[0]),s(15),s(30)]);
+  translate([s(x[0]+1),yw-s(8),0]) cube([s(x[1]-x[0]-2),s(8),60]);
+}
+module cab() {
+  xb = cab_x-1.8;  yc = 17;                                 // rear wall; side walls of the two cabs, with the way to the storm door between
+  for (k=[-1,1]) at_floor() side(k) {
+    translate([s(xb)-part_t/2,s(yc),0]) cube([part_t,yw-s(yc),40]);
+    difference() {
+      translate([s(17),s(yc),0]) cube([s(xb-17),part_t,40]);
+      translate([s(24),s(yc)-1,s(3)]) cube([s(17),3,s(72)]);                                          // cab doorway
+    }
+  }
+  at_floor() {
+    translate([s(xb)-part_t/2-.3,s(25.5),0]) translate([0,0,s(55)]) rotate([90,0,90]) linear_extrude(part_t+.6) ring(.5) square([s(14),s(26)], center=true);
+    // engineer's desk, right side: sloped top, controller with its handle, display, side console with the door controls
+    translate([0,s(50),0]) rotate([90,0,0]) linear_extrude(s(50-yc)) polygon([[6,0],[20,0],[20,26],[22.5,29],[22.5,32],[8,36],[6,36]]*s(1));
+    translate([s(9.5),s(26),s(33)]) cube([s(5),s(16),s(10)]);
+    hull() { translate([s(17.5),s(33),s(30)]) cylinder(d=s(6), h=s(7)); translate([s(15.5),s(39),s(30)]) cylinder(d=s(5), h=s(9)); }
+    translate([s(17.5),s(24),s(30)]) cylinder(d=s(4), h=s(6));
+    translate([s(17),yw-s(5),0]) cube([s(6),s(5),s(62)]);
+    // seats: the engineer's, and a folding one on the other side
+    translate([s(38),s(33),0]) { cylinder(d1=s(11), d2=s(15), h=s(16)); translate([-s(8),-s(9),s(15)]) cube([s(16),s(18),s(4)]); translate([s(4.5),-s(9),s(15)]) cube([s(3.5),s(18),s(21)]); }
+    translate([s(33),-yw,0]) cube([s(14),s(18),s(18)]);
+    translate([s(6),-s(50),0]) cube([s(9),s(33),s(34)]);
+  }
+}
+rows = [[51,1],[84.5,1],[118,1],[151,1]];                    // ahead of door 1: backs to the cab
+mid  = [[338,-1],[372,-1],[405.5,-1],[439,-1],[472.5,-1],[499.5,-1],[507,1],[538,1],[572,1],[605.5,1],[639,1],[672.5,1]];
+back = [[859,-1],[892.7,-1],[926.4,-1],[960.1,-1],[993.8,-1]];
+module furniture() {
+  for (r=rows) { bench(r[0], r[1], -1, 3, low=true); bench(r[0], r[1], 1, 2); }
+  for (i=[0:len(mid)-1]) let(r=mid[i]) {
+    bench(r[0], r[1], -1, 2, skip=(i==4?1:0));                // the ducts take one window seat on each side
+    bench(r[0], r[1],  1, 3, skip=(i==7?1:0), low=true);
+  }
+  for (i=[0:4]) let(r=back[i]) { bench(r[0], r[1], -1, 2); bench(r[0], r[1], 1, i==4?2:3, low=(i<4)); }
+  for (d=doors, k=[-1,1]) {                                   // pairs with their backs to each doorway
+    for (dir=[-1,1]) { bench(d+dir*30.6, dir, k, 2); partition(d+dir*28.8, k); }
+  }
+  duct([452,480], -1);  duct([538,565.5], 1);
+  cab();
+}
+// Outline of the tray: it goes in through the bottom of the shell
+module tray2d(g=0) intersection() { foot2d(-wall-.4); translate([0,-yw-g]) square([400,2*(yw+g)]); }
+module interior() difference() {
+  union() {
+    intersection() { furniture(); under_ceiling(); linear_extrude(100) tray2d(e); }
+    translate([0,0,zf]) linear_extrude(i_fl) tray2d();
+  }
+  for (d=doors, k=[-1,1]) side(k) translate([s(d)-boss[0]/2-.4,boss[1]-.4,zf-1]) cube([boss[0]+.8,10,10]);   // screw blocks
+  for (n=[0,1]) translate([ends_x[n]+(n==0?9:-9),0,zf-1]) cylinder(d=2.6, h=2.6);                              // coupler screws
+  for (t=trucks) translate([s(t),0,zf-1]) cylinder(d=2.6, h=2.6);                                              // truck screws
+}
+
+// ================= Truck =================
+// General Steel GSI 70: the frame is between the wheels and the bearings are inside, so the wheels are in plain view.
+// Origin: pivot at rail level. The axles snap in from below. Printed upside down it stands on its flat top.
+tr_y = 6.45;                                                 // half width over the frame, mm: the wheels are 14.4 apart
+// jd: diameter of what turns in it. The mouth is .23 mm narrower than that, so the axle snaps past it
+module truck(jd=journal_d) {
+  za = wheel_d/2;  xa = s(wheelb)/2;  r = jd/2+.15;  m = jd/2-.115;  zt = z_piv;  st = 2.2;   // st: sideframe thickness
+  difference() {
+    union() {
+      for (k=[-1,1]) side(k) translate([0,tr_y,0]) rotate([90,0,0]) linear_extrude(st) difference() {
+        offset(-.6) offset(.6) {
+          translate([-xa-3.6,zt-2.4+1.0]) square([2*xa+7.2,1.4]);                      // top member
+          for (i=[-1,1]) translate([i*xa,0]) polygon([[-3.6,2.9],[-3.6,zt],[3.6,zt],[3.6,2.9]]);     // pedestals
+          polygon([[-6.5,zt],[-5,3.4],[5,3.4],[6.5,zt]]);                                           // bolster end
+        }
+        for (i=[-1,1]) translate([i*xa,0]) {                                           // bearing, with a snap-in mouth
+          translate([0,za]) circle(r=r);
+          polygon([[-m,za],[-m,za-r*.5],[-r*1.12,2.8],[r*1.12,2.8],[m,za-r*.5],[m,za]]);
+          for (j=[-1,1]) translate([j*(r+1.15),2.8]) square([.01,.01]);
+        }
+      }
+      translate([-5,-tr_y,3.4]) cube([10,2*tr_y,zt-3.4]);                              // bolster
+      for (i=[-1,1]) scale([i,1,1]) {                                                  // traction motors and gear cases, clear of the axles
+        translate([4.5,-4.4,2.6]) cube([xa-4.5-r-1.0,8.8,zt-2.6]);
+        translate([4.5,-3.4,1.9]) cube([xa-4.5-r-1.9,6.8,2]);
+      }
+      for (i=[-1,1]) translate([i*(xa+2.8)-.8,-tr_y,zt-1.6]) cube([1.6,2*tr_y,1.6]);                  // end cross members, .2 clear of the tubes
+    }
+    translate([0,0,-1]) cylinder(d=screw_clear, h=20);
+    translate([0,0,-1]) cylinder(d=screw_head, h=1+zt-1.8);
+  }
+}
+
+// ================= Wheels =================
+// The same wheels as the R46 model (r46.scad): wheel_body() and wheels() are copied from there.
+// Wheel, back face at z=0, flange first
+module wheel_body($fn=128) {
+  cylinder(d1=wheel_d+.9, d2=wheel_d+1.4, h=.3);
+  translate([0,0,.3]) cylinder(d=wheel_d+1.4, h=.3);
+  translate([0,0,.6]) cylinder(d1=wheel_d+1.2, d2=wheel_d, h=.3);
+  cylinder(d=wheel_d, h=2.6);
+}
+// Printable display wheels for one truck: 4 wheels and 2 gauge sleeves, on filament axles
+module wheels() {
+  for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) difference() {
+    wheel_body();
+    translate([0,0,-1]) cylinder(d=rod_d+.05, h=5);
+    translate([0,0,2.1]) difference() { cylinder(d=wheel_d-1.6, h=1); cylinder(d=3.6, h=1); }
+  }
+  for (i=[0,1]) translate([26+i*6, 6, 0]) difference() {
+    cylinder(d=3.6, h=14.4);
+    translate([0,0,-1]) cylinder(d=rod_d+.25, h=17);
+  }
+}
+// Snap-on sleeves, which bring the bare axle of a bought wheelset up to the 3.6 mm that the regular truck takes.
+// Two for each of two shaft sizes: 3/32 in, and 2.0 mm (marked with a notch in the rim). A slot along each lets it click over the axle.
+sleeve_l = 13.8;                                             // wheels are 14.2 to 14.6 apart, back to back
+module sleeve(d, notch=false) difference() {
+  cylinder(d=3.6, h=sleeve_l);
+  translate([0,0,-1]) cylinder(d=d+.15, h=20);
+  translate([0,-(d-.3)/2,-1]) cube([5,d-.3,20]);
+  if (notch) translate([-5,-.4,sleeve_l-.8]) cube([5,.8,2]);
+}
+module wheels_metal() for (i=[0,1]) { translate([0,i*7,0]) sleeve(metal_d); translate([7,i*7,0]) sleeve(2.0, true); }
+
+// One axle as put together: two wheels, spacer tube, filament. len: 19.6 is flush with the wheels; 25.6 and pointed is the R46's
+module axle_rod(d, len, tip) rotate([90,0,0]) { cylinder(d=d, h=len-2*tip, center=true); for (k=[0,1]) mirror([0,0,k]) translate([0,0,len/2-tip-e]) cylinder(d1=d, d2=.1, h=tip+e); }
+module wheelset(r46=false) {
+  if (r46) axle_rod(rod_d, 25.6, 1.5);
+  rotate([90,0,0]) {
+  cylinder(d=3.6, h=14.4, center=true);
+  cylinder(d=rod_d, h=19.6, center=true);
+  for (k=[-1,1]) translate([0,0,k*7.2]) scale([1,1,k]) difference() {
+    wheel_body();
+    translate([0,0,2.1]) difference() { cylinder(d=wheel_d-1.6, h=1); cylinder(d=3.6, h=1); }
+  }
+  }
+}
+// A bought one, for the checks: RP-25 code 110 wheels, 14.5 mm apart, on a straight shaft with 55 degree points 1.018 in apart
+module metal_wheelset(d=metal_d, len=25.86) {
+  axle_rod(d, len, len>21 ? d*.96 : .1);
+  rotate([90,0,0]) for (k=[0,1]) mirror([0,0,k]) translate([0,0,7.25]) { cylinder(d=wheel_d+1.42, h=.75); cylinder(d=wheel_d, h=2.79); }
+}
+// What the ends of pointed axles sweep as a truck turns 13 degrees each way, plus .25 mm all round
+module tip_sweep() for (t=trucks, i=[-1,1], k=[-1,1]) translate([s(t),0,0]) for (a=[-13:2.6:10.4]) hull() for (b=[a,a+2.6])
+  rotate(b) translate([i*s(wheelb)/2,k*9.5,wheel_d/2]) rotate([-90*k,0,0]) { cylinder(d=metal_d+.5, h=1.4, $fn=24); cylinder(d1=metal_d+.5, d2=.6, h=3.7, $fn=24); }
+
+// ================= Output =================
+// tools/build.py works the three big parts out once, saves them exactly (nef3) in the folder pre, and reuses them for everything else.
+// fresh: a part to work out again all the same, for the controls that change its size
+pre = "";  fresh = "";
+module the_shell()    if (pre=="" || fresh=="shell") shell(); else import(str(pre, "/shell.nef3"));
+module the_chassis()  if (pre=="" || fresh=="chassis") chassis(); else import(str(pre, "/chassis.nef3"));
+module the_interior() if (pre=="" || fresh=="interior") interior(); else import(str(pre, "/interior.nef3"));
+module trucks_on(a=0) for (i=[0,1]) translate([s(trucks[i]),0,0]) rotate(a) children();
+module axles() for (i=[-1,1]) translate([i*s(wheelb)/2,0,wheel_d/2]) children();
+module assembly() {
+  color("silver") the_shell();
+  color("#444") the_chassis();
+  color("#a33") the_interior();
+  trucks_on() { color("#333") truck(); color("#987") axles() wheelset(); }
+}
+// Whole car fused into one solid, for sharing and viewing. Parts overlap by a few hundredths of a
+// millimetre so that they join, and the bearings are filled. Not meant to be taken apart.
+module assembled() {
+  the_shell();
+  translate([0,0,.02]) the_chassis();
+  translate([0,0,-.01]) the_interior();
+  trucks_on() translate([0,0,.03]) {
+    truck();
+    axles() { wheelset(); for (k=[-1,1]) translate([0,k*(tr_y-1.1),0]) rotate([90,0,0]) cylinder(d=journal_d+.6, h=1.2, center=true); }
+  }
+}
+module diag() rotate(plate_angle) translate([-s(Lb)/2,0,0]) children();
+if (part=="assembly")        assembly();
+else if (part=="assembled")  assembled();
+else if (part=="shell")      diag() translate([0,0,-s(z_sill)]) the_shell();
+else if (part=="interior")   diag() translate([0,0,-zf]) the_interior();
+else if (part=="chassis")    diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis();        // turned over: flat floor on the bed
+else if (part=="truck")      rotate([180,0,0]) translate([0,0,-z_piv]) truck();              // turned over as well
+else if (part=="wheels")     wheels();
+else if (part=="save_shell")    render() shell();
+else if (part=="save_chassis")  render() chassis();
+else if (part=="save_interior") render() interior();
+else if (part=="truck_metal")  rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d);     // for bought wheelsets, straight on their axles
+else if (part=="wheels_metal") wheels_metal();                                               // sleeves for bought wheelsets in the regular truck
+// interference checks: each should come out empty
+else if (part=="check_chassis")  intersection() { the_shell(); translate([0,0,-.02]) the_chassis(); }
+else if (part=="check_insert")   intersection() { the_shell(); for (z=[1,3]) translate([0,0,-z]) the_chassis(); }
+else if (part=="check_interior") intersection() { union() { the_shell(); the_chassis(); } translate([0,0,.02]) the_interior(); }
+else if (part=="check_lower")    for (z=lower) intersection() { the_shell(); translate([0,0,-z]) the_interior(); }   // tray on its way up into the shell
+else if (part=="check_swing")    for (a=swing) intersection() { union() { translate([0,0,.02]) the_chassis(); the_shell(); } trucks_on(a) running(); }
+else if (part=="check_axles")    intersection() {
+  if (gear=="metal" || gear=="flush") truck(metal_d); else truck();
+  axles() on_axle();
+}
+else if (part=="check_sleeve")   intersection() {            // sleeves on their axles, between the wheels
+  for (i=[0,1]) translate([i*20,0,0]) rotate([90,0,0]) translate([0,0,-sleeve_l/2]) sleeve(i==0 ? metal_d : 2.0);
+  for (i=[0,1]) translate([i*20,0,0]) metal_wheelset(i==0 ? metal_d : 2.0);
+}
+lower = [5];  swing = [12];
+gear = "printed";   // running gear in the checks: printed, r46 (pointed axles), metal (truck_metal), sleeve (bought ones in the regular truck), flush (NWSL)
+module on_axle() {
+  if (gear=="printed") wheelset();
+  else if (gear=="r46") wheelset(true);
+  else if (gear=="flush") metal_wheelset(len=20.24);
+  else metal_wheelset();
+  if (gear=="sleeve") rotate([90,0,0]) cylinder(d=3.6, h=sleeve_l, center=true);
+}
+module running() { if (gear=="metal" || gear=="flush") truck(metal_d); else truck(); axles() on_axle(); }
