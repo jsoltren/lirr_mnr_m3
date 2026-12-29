@@ -25,9 +25,9 @@ CHECKS = ([('check_chassis', {}, True), ('check_insert', {}, True), ('check_inte
           + [('check_lower', {'lower': z}, True) for z in ([.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28])]    # as on the R46
           + [('check_swing', {'swing': [a], 'gear': g}, True) for g in ('printed', 'r46', 'metal') for a in (-12, 0, 12)]
           + [('check_swing', {'swing': [a], 'gear': 'flush', 'wheel_d': 10.5}, True) for a in (-12, 0, 12)]                  # 36 in wheels
-          + [('check_axles', {'gear': g}, True) for g in ('printed', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True)]
+          + [('check_axles', {'gear': g}, True) for g in ('printed', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True), ('check_glue', {}, True)]
           + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False),
-             ('check_axles', {'journal_d': 3}, False)])
+             ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False)])
 
 BIG = ['shell', 'chassis', 'interior']                          # slow to work out: done once, and reused by whatever needs them
 NEEDS = {'shell': ['shell'], 'chassis': ['chassis'], 'interior': ['interior'], 'assembled': BIG, 'check_chassis': ['shell', 'chassis'],
@@ -75,15 +75,16 @@ def slicer_verdict(path):
     return 'slicer: manifold' if good else 'slicer: ' + ' '.join(l.strip() for l in log.splitlines() if 'manifold' in l or 'edges' in l or 'facets' in l), good
 
 
-def same_wheels():
-    """Every corner of the R46's wheels must lie on these wheels, and the other way round, if that project is next to this one."""
+def same_tread():
+    """Every corner of the R46's tread and flange must lie on this wheel, if that project is next to this one. Hub and axle differ."""
     other = os.path.join(ROOT, '..', 'r46', 'stl', 'wheels.stl')
     if not os.path.exists(other):
-        return 'wheels = R46 wheels: not checked, no ../r46', True
+        return 'tread = R46 tread: not checked, no ../r46', True
     a, b = [np.unique(np.round(read_binary(f).reshape(-1, 3), 4), axis=0) for f in (os.path.join(OUT, 'wheels.stl'), other)]
+    a, b = [p[(np.hypot(p[:, 0], p[:, 1]) < 5.6) & (np.hypot(p[:, 0], p[:, 1]) > 4.75)] for p in (a, b)]      # the wheel at the origin, its rim only
     d = cKDTree(a).query(b)[0].max()
-    size = abs(np.ptp(a, axis=0) - np.ptp(b, axis=0)).max()
-    return f'wheels = R46 wheels  {"ok " if max(d, size) < .002 else "BAD"} corners within {d:.4f} mm, overall size within {size:.4f} mm', max(d, size) < .002
+    good = len(b) > 100 and d < .002
+    return f'tread = R46 tread   {"ok " if good else "BAD"} {len(b)} corners within {d:.4f} mm', good
 
 
 def inspect(tri):
@@ -157,7 +158,7 @@ def main():
         for j in as_completed(jobs):
             msg, good = j.result(); print(msg, flush=True); ok &= good
     if not only and (not names or 'wheels' in names):
-        msg, good = same_wheels(); print(msg); ok &= good
+        msg, good = same_tread(); print(msg); ok &= good
     print('ALL OK' if ok else 'SOMETHING IS WRONG')
     sys.exit(0 if ok else 1)
 

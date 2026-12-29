@@ -20,9 +20,10 @@ relief = 0.35;   // height of raised trim
 plate_angle = -45;   // the long parts lie diagonally on a 256 mm bed, clear of the front left corner
 
 /* [Hardware] */
-wheel_d     = 9.6;   // 33 in HO wheel tread, as on the R46
-rod_d       = 1.75;  // axle for the printed wheels: 1.75 mm filament
-journal_d   = 3.6;   // what turns in the truck: 3.6 = the spacer tube of the printed wheels.
+wheel_d     = 9.6;   // 33 in HO wheel tread, as on the R46; the real ones are 32 in
+journal_d   = 3.6;   // what turns in the truck: 3.6 = the printed axle, and the spacer tube of the R46's wheels
+axle_fit    = 0.25;  // how much wider than the axle the recess in the back of a wheel is: room for glue
+rod_d       = 1.75;  // filament axle of the R46's wheels
 metal_d     = 2.38;  // shaft of a bought HO wheelset between its wheels, for truck_metal: 3/32 in. Some have 2.0 mm: measure yours.
 screw_pilot = 1.7;   // M2 self-tapping
 screw_clear = 2.4;
@@ -43,8 +44,8 @@ buf     = 4.5;     // buffer beam beyond the cab face                [d]
 H       = 156;     // 13' 0" over the roof                           [W]
 z_floor = 48;      // 4' 0"                                          [W]
 z_sill  = 40;      // bottom of the skirt: really 38 at the cab, 41-42 along the sides [S]
-truck_c = 714;     // 59' 6"                                         [d]
-wheelb  = 102;     // 8' 6"                                          [d]
+truck_c = 714;     // 59' 6"                                         [W]
+wheelb  = 102;     // 8' 6"                                          [W]
 trucks  = [148.7, 148.7+truck_c];                                 // [d]
 doors   = [244.5, 767.5];                                         // [d][P]
 door_w  = 50;  door_t = 127.5;                                    // opening, top  [d]
@@ -60,7 +61,10 @@ floor_t = 2.0;                      // chassis thickness, mm
 zf      = s(z_floor);
 z_cb    = zf - floor_t;             // chassis underside, mm
 z_coup  = 11.52;                    // coupler box seat, mm: Kadee-type box near NMRA height
-z_piv   = 7.0;                      // truck pivot, mm
+z_piv   = 9.6;                      // truck pivot, mm: the center plate of the truck turns in a socket in the bolster
+z_dip   = 7.0;                      // top of the truck frame under the bolster, mm: the frame arches up over the axles
+z_bol   = 7.8;                      // underside of the bolster, mm
+bowl_d  = s(22);                    // center plate                                [W]
 ends_x  = [-s(buf), s(Lb+L_dia)];   // the two ends, for the couplers
 boss    = [5.2, 12.2, 3.8];         // shell screw blocks in the doorways: width, inner edge from the centre, height, mm
 y_scr   = 14.0;                     // shell screws, mm from the centre line
@@ -162,7 +166,8 @@ module side_trim() intersection() {
       rbox(72, 78, 117.5, 126.5, .5);                                                               // three marker lights
       translate([s(26),s(68)-line/2]) square([s(24),line]);                                         // grab handle
       for (d=doors) translate([s(d-door_w/2-4.5),s(57)]) square([line,s(26)]);                      // grab rail ahead of each door
-      for (x=[91,120,Lb-91,Lb-120]) rbox(x-4, x+4, z_sill, z_sill+4.5, .8);                         // feet of the truck anchor brackets
+      for (i=[0,1], x=[29,58]) let(c=trucks[i]+(i==0?-x:x)) rbox(c-4, c+4, z_sill, z_sill+4.5, .8);  // feet of the truck anchor brackets
+      for (i=[0,1]) let(c=trucks[i]+(i==0?5:-5)) rbox(c-4, c+4, z_sill, z_sill+4.5, .8);            // and of the vertical dampers
     }
     translate([s(x_joint)-line/2,-50,0]) cube([line,100,100]);                                      // cab end joint, over the roof
     for (i=[-9:9]) translate([s(x_joint),i*1.2-line/2,s(140)]) cube([s(Lb-x_joint),line,20]);       // corrugated roof
@@ -332,22 +337,44 @@ module equipment() {
   cabinet(-1, [670,722], 14, n=2);
   ladder(-1, [727,749]);
 }
-// What hangs from the body at each truck. The GSI trucks have inside bearings and turn under the bolster, so its
-// ends, the anchor rods and their V-shaped brackets do not turn with the wheels: they belong to the chassis here.
+// What hangs from the body at each truck: the bolster with its air springs, dampers, anchor rods and their brackets.
+// On the GSI G70 the truck frame turns under the bolster, and the anchor rods keep the bolster square to the body, so all this
+// belongs to the chassis here. Layout from the exploded view and tables in DOT/FRA/ORD-96/01, pages A1-30 to A1-41 [W], shapes from photos.
 // x is inches from the truck centre, toward the nearer end of the car.
-module truck_gear() for (k=[-1,1]) side(k) {
-  for (x=[29,58]) inch([x-3,x+3], [46,52], [38,z_cbi+.5]);                                            // V bracket
-  hull() { inch([26,32], [48,53.5], [36.5,39.3]); inch([44.5,49.5], [48.5,53.5], [21,24]); }
-  hull() { inch([55,61], [48,53.5], [36.5,39.3]); inch([44.5,49.5], [48.5,53.5], [21,24]); }
-  translate([s(47),s(48.3),s(21)]) rotate([-90,0,0]) cylinder(d=s(9), h=s(7));                        // its lower end
-  bar([47,51.5,21], [5,51.5,21]);                                                                     // anchor rod
-  difference() {                                                                                      // bolster end and air spring housing
-    union() { inch([-9,15], [36,52], [17,z_cbi+.5]); inch([-6,12], [51,54], [20,37]); }
-    inch([-4,1], [52.5,56], [23,33]);
+y_rod = 55.3;  z_rod = 19.7;                                                                          // anchor rods: 2.81 m apart, .50 m up [W]
+module lying(x, y, z, d) translate([s(x[0]),s(y),s(z)]) rotate([0,90,0]) cylinder(d=s(d), h=s(x[1]-x[0]));
+module bolster() difference() {
+  union() {
+    translate([-2.6,-s(40),z_bol]) cube([5.2,s(80),z_cb-z_bol+.2]);
+    translate([0,0,z_bol]) cylinder(d=bowl_d+2.9, h=z_cb-z_bol+.2);                                   // round the center bowl
+    for (k=[-1,1]) translate([0,k*5.35,z_bol-.4]) cylinder(d=2.2, h=1);                               // side bearings, .4 above the frame
   }
-  bar([-9,52,14], [-36,52,14], 1.3);  inch([-9,8], [48,54.2], [11.8,17.5]);                           // third-rail shoe beam and shoe
-  inch([-35,-18], [50,61], [12,14.6]);
-  bar([-36,50.5,14], [-36,50.5,42]);
+  translate([0,0,z_bol-1]) cylinder(d=bowl_d+.5, h=z_piv-z_bol+1);
+}
+module truck_gear() {
+  bolster();
+  for (k=[-1,1]) side(k) {
+    translate([0,s(40),s(26)]) cylinder(d=s(24), h=s(7)+.01);                                         // seat of the air spring, 80 in apart [W]
+    translate([0,s(40),s(33)]) cylinder(d=s(18), h=z_cb-s(33)+.2);                                    // air spring: two bellows
+    for (z=[33,37.3]) translate([0,s(40),s(z)]) { cylinder(d1=s(18), d2=s(22), h=s(1.2)); translate([0,0,s(1.2)]) cylinder(d=s(22), h=s(1.6)); translate([0,0,s(2.8)]) cylinder(d1=s(22), d2=s(18), h=s(1.2)); }
+    difference() {                                                                                    // bracket at the end of the bolster, with a slot for the damper
+      hull() { inch([-9,15], [38,55], [24,36]); inch([-9,11], [38,57], [17,34]); }
+      inch([-7.5,-1.5], [52.5,60], [20,40]);
+    }
+    translate([s(-4.5),s(55.2),s(19)]) cylinder(d=s(4), h=s(12));                                     // vertical damper: body, rod and stud to the skirt
+    translate([s(-4.5),s(55.2),s(19)]) cylinder(d=s(2.6), h=z_cb-s(19));
+    inch([-8,-1], [50,57], [38,z_cbi+.5]);
+    lying([10,19], y_rod, z_rod, 8);                                                                  // anchor rod and its bushings
+    bar([47,y_rod,z_rod], [15,y_rod,z_rod]);
+    lying([42.5,51.5], y_rod, z_rod, 9);
+    for (x=[29,58]) inch([x-3,x+3], [46,52], [38,z_cbi+.5]);                                          // V bracket on the sill
+    for (x=[29,58]) hull() { inch([x-3,x+3], [48,53.5], [36.5,39.3]); inch([44.5,49.5], [51,57], [19,23]); }
+    inch([-17.5,-8], [39,42], [31,37]);  inch([-17.5,-13.5], [48,51], [33,z_cbi+.5]);                 // lateral damper, bolster to body
+    translate([s(-15.5),s(39),s(35)]) rotate([-90,0,0]) cylinder(d=s(4), h=s(10));
+    bar([-9,52,14], [-36,52,14], 1.3);  inch([-9,8], [48,54.2], [11.8,17.5]);                         // third-rail shoe beam and shoe
+    inch([-35,-18], [50,61], [12,14.6]);
+    bar([-36,50.5,14], [-36,50.5,42]);
+  }
 }
 module at_truck(i) translate([s(trucks[i]),0,0]) scale([i==0?-1:1,1,1]) children();
 // Steel structure under the cab end: outline (across, up) in inches
@@ -362,7 +389,6 @@ module pilot() {
 module chassis() difference() {
   union() {
     translate([0,0,z_cb]) linear_extrude(floor_t) foot2d(-wall-clr);
-    for (t=trucks) translate([s(t),0,z_piv]) cylinder(d=7, h=z_cb-z_piv+.2);
     for (i=[0,1]) at_truck(i) truck_gear();
     equipment();
     pilot();
@@ -377,7 +403,7 @@ module chassis() difference() {
     linear_extrude(30) foot2d(-wall-clr);
   }
   tip_sweep();                                              // room for pointed axles behind the brackets
-  for (t=trucks) translate([s(t),0,z_piv-1]) cylinder(d=screw_pilot, h=9);
+  for (t=trucks) translate([s(t),0,z_piv-1]) cylinder(d=screw_pilot, h=6);
   for (n=[0,1]) translate([ends_x[n]+(n==0?9:-9),0,z_coup-1]) cylinder(d=screw_pilot, h=5);
   for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,z_cb-1]) cylinder(d=screw_clear, h=5);
 }
@@ -470,58 +496,99 @@ module interior() difference() {
 }
 
 // ================= Truck =================
-// General Steel GSI 70: the frame is between the wheels and the bearings are inside, so the wheels are in plain view.
-// Origin: pivot at rail level. The axles snap in from below. Printed upside down it stands on its flat top.
+// General Steel GSI G70, after the exploded view in DOT/FRA/ORD-96/01, page A1-30. One cast frame: it arches up over the axles, dips under
+// the bolster, and has a cross member at each end. Equalizer beams hang below it on four pairs of coil springs. The bearings are inside the
+// wheels, so the wheels are in plain view. Here all that is one piece, and the axles snap in from below.
+// Origin: pivot at rail level. Printed upside down it stands on its arches and on the center plate.
 tr_y = 6.45;                                                 // half width over the frame, mm: the wheels are 14.4 apart
+x_spr = s(28.5);                                             // primary springs, motors   [W]
+x_mot = s(31.8);  z_mot = s(17.35);
+module mx() for (i=[-1,1]) scale([i,1,1]) children();
+// Outline of one side of the frame, jd: see truck()
+module frame_2d(xa) mx() offset(-.5) offset(.5) {
+  polygon([[-.1,z_dip],[4.3,z_dip],[4.3+z_piv-z_dip,z_piv],[xa+1.9,z_piv],[xa+3.1,z_piv-.7],[xa+3.6,z_piv-1.9],[xa+3.6,2.9],[xa-3.6,2.9],
+    [xa-3.6,6.7],[xa-4.1,7.2],[6.9,7.2],[4.9,5.1],[-.1,5.1]]);
+}
+module coil() for (n=[0:3]) translate([0,0,4.3+n*.75]) { cylinder(d1=1, d2=1.7, h=.3, $fn=32); translate([0,0,.3]) cylinder(d=1.7, h=.12, $fn=32); translate([0,0,.42]) cylinder(d1=1.7, d2=1, h=.34, $fn=32); }
+// Tread brake: hangs from the frame and reaches out in line with the wheel. Its slanted top prints without support
+module brake() {
+  translate([5.7,0,0]) rotate([90,0,90]) linear_extrude(2.5) polygon([[tr_y-1,z_piv-.2],[tr_y,z_piv-.2],[8.5,7.35],[8.5,6.3],[7.9,5.8],[tr_y-1,5.8]]);
+  translate([8.1,0,0]) rotate([90,0,90]) linear_extrude(.7) polygon([[7.3,8.35],[8.4,7.25],[8.4,6.5],[7.3,6.5]]);           // shoe, .4 or more clear of the wheel
+}
 // jd: diameter of what turns in it. The mouth is .23 mm narrower than that, so the axle snaps past it
 module truck(jd=journal_d) {
-  za = wheel_d/2;  xa = s(wheelb)/2;  r = jd/2+.15;  m = jd/2-.115;  zt = z_piv;  st = 2.2;   // st: sideframe thickness
+  za = wheel_d/2;  xa = s(wheelb)/2;  r = jd/2+.15;  m = jd/2-.115;  st = 2.2;  rl = .7;       // st: sideframe thickness, rl: relief on it
   difference() {
     union() {
-      for (k=[-1,1]) side(k) translate([0,tr_y,0]) rotate([90,0,0]) linear_extrude(st) difference() {
-        offset(-.6) offset(.6) {
-          translate([-xa-3.6,zt-2.4+1.0]) square([2*xa+7.2,1.4]);                      // top member
-          for (i=[-1,1]) translate([i*xa,0]) polygon([[-3.6,2.9],[-3.6,zt],[3.6,zt],[3.6,2.9]]);     // pedestals
-          polygon([[-6.5,zt],[-5,3.4],[5,3.4],[6.5,zt]]);                                           // bolster end
+      for (k=[-1,1]) side(k) {
+        translate([0,tr_y,0]) rotate([90,0,0]) linear_extrude(st) difference() {
+          frame_2d(xa);
+          for (i=[-1,1]) translate([i*xa,0]) {                                         // bearing, with a snap-in mouth
+            translate([0,za]) circle(r=r);
+            polygon([[-m,za],[-m,za-r*.5],[-r*1.12,2.8],[r*1.12,2.8],[m,za-r*.5],[m,za]]);
+          }
         }
-        for (i=[-1,1]) translate([i*xa,0]) {                                           // bearing, with a snap-in mouth
-          translate([0,za]) circle(r=r);
-          polygon([[-m,za],[-m,za-r*.5],[-r*1.12,2.8],[r*1.12,2.8],[m,za-r*.5],[m,za]]);
-          for (j=[-1,1]) translate([j*(r+1.15),2.8]) square([.01,.01]);
+        translate([0,tr_y-rl,0]) rotate([90,0,0]) linear_extrude(st-rl) mx() polygon([[-.1,2.8],[9.9,2.8],[10.4,4.2],[10.5,7.4],[7.5,7.4],[6.5,6.6],[-.1,6.6]]);  // recessed behind the springs
+        mx() for (j=[-1,1]) translate([x_spr+j*.87,tr_y-.86,0]) coil();
+        intersection() {                                                               // equalizer beam, which rises to the top of the bearings
+          translate([-20,0,0]) rotate([90,0,90]) linear_extrude(40) polygon([[tr_y-st,2.6],[tr_y,2.6],[tr_y,6.6],[tr_y-rl,7.4],[tr_y-st,7.4]]);
+          translate([0,20,0]) rotate([90,0,0]) linear_extrude(40) mx() polygon([[-.1,2.6],[9.2,2.6],[10.1,3.2],[10.75,4.4],[10.75,7.4],[9.95,7.4],[9.95,5.2],[9.3,4.1],[-.1,4.1]]);
         }
+        translate([-9.4,0,0]) rotate([90,0,90]) linear_extrude(18.8) polygon([[tr_y-rl-.1,4.8],[tr_y-rl,4.8],[tr_y,4.1],[tr_y-rl-.1,4.1]]);   // slanted top of the beam
+        mx() brake();
       }
-      translate([-5,-tr_y,3.4]) cube([10,2*tr_y,zt-3.4]);                              // bolster
-      for (i=[-1,1]) scale([i,1,1]) {                                                  // traction motors and gear cases, clear of the axles
-        translate([4.5,-4.4,2.6]) cube([xa-4.5-r-1.0,8.8,zt-2.6]);
-        translate([4.5,-3.4,1.9]) cube([xa-4.5-r-1.9,6.8,2]);
+      translate([-5,-tr_y+1,4]) cube([10,2*tr_y-2,z_dip-4]);                           // middle of the frame, with the center plate
+      translate([0,0,4]) cylinder(d=bowl_d, h=z_piv-4);
+      mx() {                                                                           // traction motors, gear cases, end cross members
+        translate([x_mot,0,z_mot]) rotate([90,0,0]) { cylinder(r=2.6, h=5.4, center=true); cylinder(r=2.1, h=7.2, center=true); }
+        translate([x_mot-1.8,-4.4,z_mot+1.3]) cube([3.6,8.8,z_piv-z_mot-1.3]);
+        difference() {
+          translate([xa-3,-.6,za+.8]) cube([5.9,3.6,z_piv-za-.8]);
+          translate([xa,0,za]) rotate([90,0,0]) cylinder(r=2.2, h=20, center=true);
+        }
+        translate([xa+2.8,-tr_y,5.6]) cube([.8,2*tr_y,z_piv-1.9-5.6]);
       }
-      for (i=[-1,1]) translate([i*(xa+2.8)-.8,-tr_y,zt-1.6]) cube([1.6,2*tr_y,1.6]);                  // end cross members, .2 clear of the tubes
     }
     translate([0,0,-1]) cylinder(d=screw_clear, h=20);
-    translate([0,0,-1]) cylinder(d=screw_head, h=1+zt-1.8);
+    translate([0,0,-1]) cylinder(d=screw_head, h=1+5.4);
   }
 }
 
 // ================= Wheels =================
-// The same wheels as the R46 model (r46.scad): wheel_body() and wheels() are copied from there.
+// Tread and flange as on the R46 model (r46.scad), from which tread() is copied. Its wheels.stl fits these trucks too.
 // Wheel, back face at z=0, flange first
-module wheel_body($fn=128) {
+module tread($fn=128) {
   cylinder(d1=wheel_d+.9, d2=wheel_d+1.4, h=.3);
   translate([0,0,.3]) cylinder(d=wheel_d+1.4, h=.3);
   translate([0,0,.6]) cylinder(d1=wheel_d+1.2, d2=wheel_d, h=.3);
   cylinder(d=wheel_d, h=2.6);
 }
-// Printable display wheels for one truck: 4 wheels and 2 gauge sleeves, on filament axles
+wheel_gap = 14.4;                                            // between the backs of the wheels
+socket    = 1.5;                                             // depth of the recess in the back of each wheel
+// Dished plate, hub, and the end of the axle standing out of it. solid: without the recess, as when glued up
+module wheel(solid=false) difference() {
+  union() {
+    difference() {
+      tread();
+      translate([0,0,1.9]) difference() { cylinder(d1=wheel_d-2.6, d2=wheel_d-1.4, h=.8); translate([0,0,-1]) cylinder(d=4.8, h=3); }
+    }
+    cylinder(d=2.4, h=2.9);
+  }
+  if (!solid) {
+    translate([0,0,-1]) cylinder(d=journal_d+axle_fit, h=1+socket);
+    translate([0,0,-e]) cylinder(d1=journal_d+axle_fit+.7, d2=journal_d+axle_fit, h=.35);       // against the squashed first layer
+  }
+}
+// Axle: both ends go into the recesses, down to the bottom, which sets the gauge. The dimples hold glue and clear a sagging recess
+module axle() difference() {
+  l = wheel_gap+2*socket;
+  union() { cylinder(d1=journal_d-.6, d2=journal_d, h=.3); translate([0,0,.3]) cylinder(d=journal_d, h=l-.6); translate([0,0,l-.3]) cylinder(d1=journal_d, d2=journal_d-.6, h=.3); }
+  for (z=[-1,l-.3]) translate([0,0,z]) cylinder(d=1.8, h=1.3);
+}
+// For one truck: 4 wheels and 2 axles
 module wheels() {
-  for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) difference() {
-    wheel_body();
-    translate([0,0,-1]) cylinder(d=rod_d+.05, h=5);
-    translate([0,0,2.1]) difference() { cylinder(d=wheel_d-1.6, h=1); cylinder(d=3.6, h=1); }
-  }
-  for (i=[0,1]) translate([26+i*6, 6, 0]) difference() {
-    cylinder(d=3.6, h=14.4);
-    translate([0,0,-1]) cylinder(d=rod_d+.25, h=17);
-  }
+  for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) wheel();
+  for (i=[0,1]) translate([26+i*7, 6.5, 0]) axle();
 }
 // Snap-on sleeves, which bring the bare axle of a bought wheelset up to the 3.6 mm that the regular truck takes.
 // Two for each of two shaft sizes: 3/32 in, and 2.0 mm (marked with a notch in the rim). A slot along each lets it click over the axle.
@@ -534,18 +601,16 @@ module sleeve(d, notch=false) difference() {
 }
 module wheels_metal() for (i=[0,1]) { translate([0,i*7,0]) sleeve(metal_d); translate([7,i*7,0]) sleeve(2.0, true); }
 
-// One axle as put together: two wheels, spacer tube, filament. len: 19.6 is flush with the wheels; 25.6 and pointed is the R46's
+// One wheelset as put together
 module axle_rod(d, len, tip) rotate([90,0,0]) { cylinder(d=d, h=len-2*tip, center=true); for (k=[0,1]) mirror([0,0,k]) translate([0,0,len/2-tip-e]) cylinder(d1=d, d2=.1, h=tip+e); }
-module wheelset(r46=false) {
-  if (r46) axle_rod(rod_d, 25.6, 1.5);
-  rotate([90,0,0]) {
-  cylinder(d=3.6, h=14.4, center=true);
-  cylinder(d=rod_d, h=19.6, center=true);
-  for (k=[-1,1]) translate([0,0,k*7.2]) scale([1,1,k]) difference() {
-    wheel_body();
-    translate([0,0,2.1]) difference() { cylinder(d=wheel_d-1.6, h=1); cylinder(d=3.6, h=1); }
-  }
-  }
+module wheelset() rotate([90,0,0]) {
+  cylinder(d=journal_d, h=wheel_gap+1, center=true);
+  for (k=[0,1]) mirror([0,0,k]) translate([0,0,wheel_gap/2]) wheel(solid=true);
+}
+// The R46's: spacer tube, and filament with pointed ends, 25.6 mm
+module r46_wheelset() {
+  axle_rod(rod_d, 25.6, 1.5);
+  rotate([90,0,0]) { cylinder(d=3.6, h=14.4, center=true); for (k=[0,1]) mirror([0,0,k]) translate([0,0,7.2]) tread(); }
 }
 // A bought one, for the checks: RP-25 code 110 wheels, 14.5 mm apart, on a straight shaft with 55 degree points 1.018 in apart
 module metal_wheelset(d=metal_d, len=25.86) {
@@ -609,11 +674,16 @@ else if (part=="check_sleeve")   intersection() {            // sleeves on their
   for (i=[0,1]) translate([i*20,0,0]) rotate([90,0,0]) translate([0,0,-sleeve_l/2]) sleeve(i==0 ? metal_d : 2.0);
   for (i=[0,1]) translate([i*20,0,0]) metal_wheelset(i==0 ? metal_d : 2.0);
 }
+else if (part=="check_glue")     intersection() {            // the axle, in both of its wheels. push: shifts it along, for the control
+  translate([0,0,-socket+.01+push]) scale([1,1,(wheel_gap+2*socket-.02)/(wheel_gap+2*socket)]) axle();
+  union() { mirror([0,0,1]) wheel(); translate([0,0,wheel_gap]) wheel(); }
+}
+push = 0;
 lower = [5];  swing = [12];
 gear = "printed";   // running gear in the checks: printed, r46 (pointed axles), metal (truck_metal), sleeve (bought ones in the regular truck), flush (NWSL)
 module on_axle() {
   if (gear=="printed") wheelset();
-  else if (gear=="r46") wheelset(true);
+  else if (gear=="r46") r46_wheelset();
   else if (gear=="flush") metal_wheelset(len=20.24);
   else metal_wheelset();
   if (gear=="sleeve") rotate([90,0,0]) cylinder(d=3.6, h=sleeve_l, center=true);

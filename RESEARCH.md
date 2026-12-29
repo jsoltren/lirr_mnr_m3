@@ -3,35 +3,60 @@
 Findings behind `m3.scad`, 2026-12-29. Heights are above top of rail (ATR); lengths are from the cab face.
 HO conversion: mm = inches x 25.4 / 87.1.
 
-Confidence: **W** published figure, **d** scaled from the Budd brochure drawing, **M** measured from photos, **G** guess or simplification.
+Confidence: **W** published figure, **D** the DOT truck report [9], **d** scaled from the Budd brochure drawing, **M** measured from photos, **G** guess or simplification.
 
 ## Main dimensions
-No dimensioned drawing of the M3 was found. nycsubway.org has datasheets for subway cars only; its LIRR pages are photo galleries.
+No dimensioned drawing of the whole M3 was found; the DOT report [9] has figures for its trucks. nycsubway.org has datasheets for subway cars only; its LIRR pages are photo galleries.
 
 | Item | Prototype | From |
 |---|---|---|
 | Length per car | 85' 0" | W [1] [2] |
 | Width, height, floor | 10' 6", 13' 0" without horns, 4' 0" | W [1] [2] |
-| Truck centers, wheelbase | 59' 6", 8' 6" | d: see below |
+| Truck centers | 59' 6" | D (p. A1-40); d agrees |
+| Wheelbase, wheel diameter | 102", 32" | D (p. A1-32); d agrees on the wheelbase |
 | Door centers | 244.5" and 767.5" | d, M |
 | Door opening | 50" wide, top at 127.5" ATR | d |
 | Cab face to blind end wall | 1002" | d |
 | Window groups | 59-177, 318-436, 451-566, 582-699, 842-960" | d, M |
 | Window frame heights | 87-109.5" ATR | M, from 9825 and 8023; the drawing gives 88.7-110.3 |
 | Mouldings | 59" and 79" ATR | M, from the head-on photo; the drawing agrees |
-| Trucks | General Steel GSI 70, cast by Buckeye | W [1] [3] |
+| Trucks | General Steel GSI G70, drawing 35765, cast by Buckeye | W [1] [3], D |
 
 **The brochure drawing [4]** is a side elevation and floor plan of the M2, the New Haven Line version of the same Budd body. It has no
-dimensions. Its scale comes from assuming 59' 6" truck centers, usual for 85 ft Budd cars:
+dimensions. Its scale comes from 59' 6" truck centers. That was an assumption at first; the DOT report confirms it:
 - The truck centers and wheelbase then measure 59' 6" and 8' 6" (ratio 7.0), and cab face to the middle of the pair 1019", against 1020" for 85 ft.
 - 16 points along the side (doors, windows, ends) were compared with two M3 photos by a projective fit: 1.6" rms for 9837, 2.8" for 9818.
   So the drawing holds lengthwise, unlike the R46 datasheet.
 - What the M2 has and the M3 does not: the high roof equipment and the pantograph.
 
+Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft high. The model keeps 10' 6" and 13' 0" from [2].
+
+## The cars (W, from [2] unless noted)
+- **Order:** 316 M-3 cars, 174 for the LIRR and 142 M3A for Metro-North (8000-8141). 130 were ordered from Budd in April 1981 and an option for
+  186 more taken up in April 1982. $317,867,677 in all, $1,887,860 per pair as the base price [3].
+- **Builder:** Budd, later Transit America, Red Lion plant, Philadelphia. Stainless steel, shot-welded, with fiberglass ends on the cab ends only.
+- **Dates:** the first two cars were shown at Penn Station on April 5, 1983 [3]. Built 1984-86; the fleet list says 1985-86 for the LIRR's. First LIRR trip
+  September 10, 1985, Jamaica to Penn Station.
+- **Numbers:** 9771-9944. 9891 and 9892 became 9945 and 9946 after the shooting at Merillon Avenue on December 7, 1993.
+- **Pairs:** even "A" cars have the batteries, low voltage supply and auxiliary inverter; 112,400 lb (the DOT report has the same).
+  Odd "B" cars have the lavatory, air compressor and speed control; 109,200 lb. LIRR trains are 2 to 12 cars (170 to 1,020 ft), and M1 and M3 pairs run mixed.
+- **Changes from the M1:** GSI trucks, cooled and stronger traction motors, an inverter in place of the motor-alternator set, better heating and air conditioning,
+  no automatic train operation circuits [3].
+- **Equipment:** third rail, 650-750 V DC; cam-controlled resistance switching; 4 motors, GE 1261; dynamic and air brakes; WABCO N-2 couplers; Trane air conditioning
+  [3]; halogen headlights; cab signals with ATC, later PTC. 100 mph design, 80 mph service.
+- **Power:** the sources differ. 4 x 150 hp in the 1983 specification [3], 4 x 160 = 640 hp in the page's table, 704 hp per car in the LIRR fleet list of 2008.
+- **Doors:** at the quarter points, two leaves. An indicator light over each is lit red while it is open.
+- **Later:** 9776 was wrecked in the 1990s and its mate 9775 became adhesion car E775; 9901-9902 became E901-E902 in 2018. 9870 burned in 2013, and its mate 9869 then ran
+  with 9772. Twenty cars were stripped for parts from 2011 to 2013 and scrapped in 2018. More left on flat cars in November 2021. Some went back into service in August 2022.
+- **For lettering:** the older cars have the two-tone "M" logo, later covered by the blue MTA disc. A horizontal yellow band marks a car without PTC, which may not lead a train (9825 in 2022).
+  "Watch the Gap" signs beside the doors: diamond shape 1990-2009, triangle since. An emergency access label is on the other side of the door.
+
 ## What makes it an M3
 - **Air intake louver** in place of one pane of the middle window group, for the traction motors [2] [5]. It is the front pane on the
   left side (9946, 8023) and the rear pane on the right side (9945, 9818). No photo shows both sides of one car.
-- **Sliding cab side window** on outside tracks [2].
+- **Sliding cab side window** on outside tracks, three marker lights behind it, and no covered-over destination sign [2].
+- **Locker for the safety chains:** a thin upright door in the face [2].
+- **Yellow lips** on the sills of the side doors [2]. For painting.
 - **Twin headlights** in a box over the storm door: LIRR cars. Metro-North's have one lamp.
 
 ## Shape (M)
@@ -58,12 +83,38 @@ dimensions. Its scale comes from assuming 59' 6" truck centers, usual for 85 ft 
   [2] and an M1 cab [e]. Cab size is from the floor plan. The other side is simplified (G).
 - **Ceiling:** flat strip between sloped coves, lower and flat over the doorways [6]. Heights are estimates (G). It fills up to the roof so
   that the shell prints without supports there.
-- **Colors, for painting:** LIRR cars have red and blue seats, wood-grain bulkheads, beige walls and ceiling.
+- **Desk, as labelled in [2]:** master controller (power, coast and brake in one handle) on the right, reverser and key switch left of it, display with
+  signal speeds in front, horn, acknowledgment lever, uncoupling switch and ammeter at the left, buzzer and brake pipe charge at the right. A tray for the timetable was added with
+  PTC. The model has the controller, reverser and display.
+- **Lighting:** tubes across the ceiling, one row down the middle. Ribbed luggage racks over the windows. Neither is modelled.
+- **Colors, for painting:** LIRR cars have red and blue seats, wood-grain bulkheads, beige walls and ceiling, wallpaper with the state seal, tan ribbed floor in the doorways.
 
-## Trucks and underfloor (M)
-- **Inside bearings:** clear in the builder's photo of 9837 [2], in [f] and on preserved M1 9548. Wheel faces are fully exposed.
-- The anchor rod joins the bolster to a V bracket on the sill, so the bolster turns with the body, not with the wheels. Putting these on the
-  chassis is right for the real car and leaves the trucks free to swing.
+## Trucks (D)
+The DOT report [9] has an exploded view of this truck (PDF page 108, A1-30), a schematic (A1-31) and tables (A1-32 to A1-41). The PDF is not in this repository.
+The truck in the model was redrawn from it. Before that its frame was a guess.
+
+| Part | Report, inches | In the model |
+|---|---|---|
+| Frame | one casting, arched over the axles, dipped under the bolster, with end cross members | same; top at 33", 24" at the dip |
+| Equalizer beams | 22.9 from the center line, center of mass 14.4 up | set in the face of the frame, 9 to 14 up; the hooks over the bearings are merged into the frame |
+| Primary springs | 28.5 from the truck center, 19.2 up; 4 sets of double coils | same places, two coils side by side |
+| Motors | 31.8 from the truck center, 17.35 up | same |
+| Gear boxes | on the axles, 4.8 off center | covers above the axles, so that the axles can be snapped in |
+| Tread brakes | one at each wheel, bolted to the outside of the frame | same; shape from the drawing |
+| Center bowl | 22 diameter | same: a plate on the truck in a socket in the bolster |
+| Side bearings | 2, between frame and bolster | on the bolster, .4 mm above the frame |
+| Air springs | 40 from the center line, middle 39 up | same place; the top is hidden in the floor |
+| Anchor rods | 55.3 from the center line, 19.7 up | same |
+| Vertical dampers | 56.7 from the center line | 55.2: kept inside the skirt |
+| Lateral dampers | not given; 15.5 from the truck center on the MBTA version (A1-20) | there |
+
+- **What turns:** the frame turns under the bolster. The anchor rods and dampers tie the bolster to the body, so it does not turn with the wheels. On the model,
+  too, bolster, air springs, dampers, rods and brackets are part of the chassis, and frame, beams, springs, brakes and motors are the truck.
+- **Photo check:** 9818 shows the bracket at the end of the bolster with the damper in its slot, the rod with round bushings at both ends, and the V bracket, as in the drawing.
+- Wheels are 32" (profile AAR B-32). The model's 33" ones come from the R46 and are what is sold in HO. An earlier guess of 36" from photos was wrong.
+
+## Underfloor (M)
+- **Inside bearings:** clear in the drawing, in the builder's photo of 9837 [2], in [f] and on preserved M1 9548. Wheel faces are fully exposed.
 - Positions come from the same projective fits as above, good to about 10":
 
 | Item | 9818, right | 9837, right | 8023, left | Used |
@@ -88,10 +139,11 @@ dimensions. Its scale comes from assuming 59' 6" truck centers, usual for 85 ft 
 | Raised trim | 0.45 wide, 0.35 mm high |
 | Chassis clearance | 0.25 mm per side |
 | Interior partitions | 0.85 mm, two lines of a 0.4 nozzle |
-| Bearings | bore .3 mm over the axle or tube, mouth .23 mm under it |
+| Bearings | bore .3 mm over the axle, mouth .23 mm under it |
+| Printed wheelsets | 3.6 mm axle, 1.5 mm into each wheel, .25 mm wider recess, 14.4 mm between wheels |
 | Bought wheelsets | 33" HO, code 110, 3/32" or 2.0 mm shaft, axle up to 1.018" |
 
-- `wheels.stl` has the R46's dimensions with rounder circles: every corner of the R46's mesh lies on it.
+- `wheels.stl` has the R46's tread and flange with rounder circles: every corner of that part of the R46's mesh lies on it. The dished face, hub and axle end follow the DOT drawing.
 - Screw blocks are in the doorways, where nothing stands over them. That is why the interior is a single piece, without the R46's loose corners.
 - Checked in software: closed meshes; no contact between shell, interior, chassis and trucks (at 0 and 12 degrees either way), or between trucks and axles; chassis and
   interior passing into the shell at 2 and 15 heights. This is the R46's list of checks, without those for its split and paper parts.
@@ -106,20 +158,21 @@ dimensions. Its scale comes from assuming 59' 6" truck centers, usual for 85 ft 
 - None of this has been tried with real wheelsets.
 
 ## Open questions, most useful first
-1. A dimensioned M1 or M3 drawing. It would settle the truck centers, wheel size and skirt.
+1. A dimensioned M1 or M3 drawing. It would settle the skirt and the underfloor boxes. General Steel drawing 35765 would settle the truck.
 2. Whether both louvers are placed as modelled on every car: two photos of one car, one from each side.
 3. The M3's own floor plan, for the seats next to the ducts, and which side the bench for three is on in odd cars.
 4. The blind end, straight on.
 
 ## Sources
 1. https://en.wikipedia.org/wiki/M1/M3_(railcar)
-2. http://www.trainsarefun.com/lirr/M3/M3.htm (builder's photos of 9837, cab controls, side view of 9825, front of 9928, 2008 fleet list)
+2. http://www.trainsarefun.com/lirr/M3/M3.htm (history, data table, 2008 fleet list, labelled cab controls, builder's photos of 9837, assembly line, side view of 9825, front of 9928). Its data table and history are partly from Wikipedia
 3. "M-3 Commuter Rail Car Specifications", MTA press release, April 1983, scanned on [2]
 4. https://en.wikipedia.org/wiki/File:COSMOPOLITAN_SEATING.png (Budd brochure, M2)
 5. https://railroad.net/m3-car-diagram-t161563.html
 6. Interior of 9837, builder's photo, on [2]
 7. https://cdn.shopify.com/s/files/1/0250/4032/2669/files/Wheel_sets_2.pdf (NorthWest Short Line wheelset catalog)
 8. https://www.intermountain-railway.com/wheels.htm
+9. "Design Data on Suspension Systems of Selected Rail Passenger Cars", DOT/FRA/ORD-96/01, section A1.3 "Powered GSI-G70 truck for LIRR M3 MU car", pages A1-29 to A1-41
 
 Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(railcar). Not copied here; check each page for its license.
 - 9818: `Long Island Rail Road M3 (May 2024).jpg`; 9945 and 9946: `Long Island Rail Road car 9945 (9946), Port Washington, March 21, 2024.jpg`
