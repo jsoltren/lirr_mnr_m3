@@ -122,7 +122,7 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 | V bracket feet | 85-115 | 86-115 | 100-125 | 88-123 |
 | Bolster end | 128-153 | 131-146 | 144-165 | 134-158 |
 | Step | 202-225 | 203-225 | 214-237 | 205-226 |
-| Resistor grids | 249-358 | 230-364 | 268-378 | 252-362 right, 257-367 left |
+| Resistor grids | 249-358 | 230-364 | 268-378 | 255-362 right, 257-367 left |
 | Gray cabinet, right | 422-494 | 432-482 | | 427-490 |
 | Mesh box | 497-534 | | 577-614 | 494-534 right, 574-611 left |
 | White box, right | 604-659 | 597-670 | | 602-662 |

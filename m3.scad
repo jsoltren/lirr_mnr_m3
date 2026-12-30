@@ -25,9 +25,10 @@ journal_d   = 3.6;   // what turns in the truck: 3.6 = the printed axle, and the
 axle_fit    = 0.25;  // how much wider than the axle the recess in the back of a wheel is: room for glue
 rod_d       = 1.75;  // filament axle of the R46's wheels
 metal_d     = 2.38;  // shaft of a bought HO wheelset between its wheels, for truck_metal: 3/32 in. Some have 2.0 mm: measure yours.
-screw_pilot = 1.7;   // M2 self-tapping
-screw_clear = 2.4;
-screw_head  = 4.4;
+screw_l     = 6;     // all screws are M2 x 6 with a pan head 5 mm across
+screw_pilot = 1.7;   // hole that the thread cuts into
+screw_clear = 2.4;   // hole that it passes through
+screw_head  = 5.7;   // room for the head
 
 /* [Hidden] */
 $fn = 64;
@@ -66,8 +67,9 @@ z_dip   = 7.0;                      // top of the truck frame under the bolster,
 z_bol   = 7.8;                      // underside of the bolster, mm
 bowl_d  = s(22);                    // center plate                                [W]
 ends_x  = [-s(buf), s(Lb+L_dia)];   // the two ends, for the couplers
-boss    = [5.2, 12.2, 3.8];         // shell screw blocks in the doorways: width, inner edge from the centre, height, mm
-y_scr   = 14.0;                     // shell screws, mm from the centre line
+boss    = [5.2, 10.0, 5.0];         // shell screw blocks in the doorways: width, inner edge from the centre, height, mm
+y_scr   = 12.4;                     // shell screws, mm from the centre line: their heads must clear the skirt, whose inside is at 15.5
+z_seat  = 6.8;                      // where the heads of the truck screws bear, mm
 
 // ================= Body envelope =================
 // A convex surface through measured points. The cross-section gives the half width at each height; the cab end is its
@@ -232,7 +234,7 @@ module mounts() {
     for (d=doors, k=[-1,1]) side(k) translate([s(d)-boss[0]/2,boss[1],zf]) cube([boss[0],10,boss[2]]);
   }
 }
-module screw_holes() for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=3.3);
+module screw_holes() for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
 // Ceiling: solid from here up to the roof, which therefore needs no supports.
 // A flat strip between sloped coves along the car; flat and lower over the doors; flat in the cab.
 z_ceil = 132;  y_cove = 30;  g_cove = .8;  z_vest = 128.5;  z_cabc = 130.5;
@@ -316,7 +318,7 @@ module ladder(k, x) side(k) {                          // just outside the reach
 module equipment() {
   // right side, front to rear
   ladder(1, [205,226]);
-  grids(1, [252,362]);
+  grids(1, [255,362]);                                  // starts at 252 or so: moved for the head of a shell screw
   cabinet(1, [372,402], 25, latch=2);  ebox(1, [372,388], [30,47], 16);
   ebox(1, [407,424], [30,42], 24);  side(1) translate([s(415.5),s(42),s(31)]) rotate([-90,0,0]) cylinder(d=s(12), h=s(6));
   cabinet(1, [427,490], 14, latch=3);
@@ -539,6 +541,7 @@ module truck(jd=journal_d) {
       }
       translate([-5,-tr_y+1,4]) cube([10,2*tr_y-2,z_dip-4]);                           // middle of the frame, with the center plate
       translate([0,0,4]) cylinder(d=bowl_d, h=z_piv-4);
+      translate([0,0,4]) cylinder(d=8, h=3.5);                                         // collar: ties the center plate to the frame round the screw head
       mx() {                                                                           // traction motors, gear cases, end cross members
         translate([x_mot,0,z_mot]) rotate([90,0,0]) { cylinder(r=2.6, h=5.4, center=true); cylinder(r=2.1, h=7.2, center=true); }
         translate([x_mot-1.8,-4.4,z_mot+1.3]) cube([3.6,8.8,z_piv-z_mot-1.3]);
@@ -550,7 +553,7 @@ module truck(jd=journal_d) {
       }
     }
     translate([0,0,-1]) cylinder(d=screw_clear, h=20);
-    translate([0,0,-1]) cylinder(d=screw_head, h=1+5.4);
+    translate([0,0,-1]) cylinder(d=screw_head, h=1+z_seat);
   }
 }
 
@@ -674,11 +677,21 @@ else if (part=="check_sleeve")   intersection() {            // sleeves on their
   for (i=[0,1]) translate([i*20,0,0]) rotate([90,0,0]) translate([0,0,-sleeve_l/2]) sleeve(i==0 ? metal_d : 2.0);
   for (i=[0,1]) translate([i*20,0,0]) metal_wheelset(i==0 ? metal_d : 2.0);
 }
+else if (part=="check_screws")   intersection() {            // screws in place, with the way in for a screwdriver as wide as the head
+  union() { the_shell(); the_chassis(); the_interior(); trucks_on() truck(); }
+  union() {
+    for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,z_cb]) screw();
+    for (t=trucks) translate([s(t),0,z_seat]) screw();
+  }
+}
 else if (part=="check_glue")     intersection() {            // the axle, in both of its wheels. push: shifts it along, for the control
   translate([0,0,-socket+.01+push]) scale([1,1,(wheel_gap+2*socket-.02)/(wheel_gap+2*socket)]) axle();
   union() { mirror([0,0,1]) wheel(); translate([0,0,wheel_gap]) wheel(); }
 }
 push = 0;
+head_d = 5;                                                  // for check_screws
+// The core of the thread is thinner than its hole, so whatever this touches is really in the way
+module screw() { cylinder(d=1.5, h=screw_l); translate([0,0,-20.02]) cylinder(d=head_d, h=20); }
 lower = [5];  swing = [12];
 gear = "printed";   // running gear in the checks: printed, r46 (pointed axles), metal (truck_metal), sleeve (bought ones in the regular truck), flush (NWSL)
 module on_axle() {

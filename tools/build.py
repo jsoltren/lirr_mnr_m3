@@ -25,13 +25,13 @@ CHECKS = ([('check_chassis', {}, True), ('check_insert', {}, True), ('check_inte
           + [('check_lower', {'lower': z}, True) for z in ([.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28])]    # as on the R46
           + [('check_swing', {'swing': [a], 'gear': g}, True) for g in ('printed', 'r46', 'metal') for a in (-12, 0, 12)]
           + [('check_swing', {'swing': [a], 'gear': 'flush', 'wheel_d': 10.5}, True) for a in (-12, 0, 12)]                  # 36 in wheels
-          + [('check_axles', {'gear': g}, True) for g in ('printed', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True), ('check_glue', {}, True)]
+          + [('check_axles', {'gear': g}, True) for g in ('printed', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True), ('check_glue', {}, True), ('check_screws', {}, True)]
           + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False),
-             ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False)])
+             ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)])
 
 BIG = ['shell', 'chassis', 'interior']                          # slow to work out: done once, and reused by whatever needs them
 NEEDS = {'shell': ['shell'], 'chassis': ['chassis'], 'interior': ['interior'], 'assembled': BIG, 'check_chassis': ['shell', 'chassis'],
-         'check_insert': ['shell', 'chassis'], 'check_interior': BIG, 'check_lower': ['shell', 'interior'], 'check_swing': ['shell', 'chassis']}
+         'check_insert': ['shell', 'chassis'], 'check_interior': BIG, 'check_screws': BIG, 'check_lower': ['shell', 'interior'], 'check_swing': ['shell', 'chassis']}
 SLOTS = threading.Semaphore(max(2, (os.cpu_count() or 4) * 2 // 3))
 
 

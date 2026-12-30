@@ -16,7 +16,7 @@ Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-pri
 | `wheels_metal` | 2 | instead of `wheels`: not wheels, but sleeves to put bought wheelsets in the regular `truck` | |
 | `assembled` | - | the whole car fused into one solid, to look at and share | 296 long |
 
-Also needed per car: 4 screws M2 x 5 (shell), 2 screws M2 x 8 (trucks), glue for the wheels, body-mount
+Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), glue for the wheels, body-mount
 knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
 ## Printing
@@ -25,14 +25,14 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell` | 0.12mm Fine, 3 walls, Arachne | Tree (auto), on build plate only, "Support critical regions only" | 3.0 h | 62 g |
+| `shell` | 0.12mm Fine, 3 walls, Arachne | Tree (auto), on build plate only, "Support critical regions only" | 3.1 h | 62 g |
 | `interior` | 0.12mm Fine, Arachne | none | 3.2 h | 34 g |
 | `chassis` | 0.16mm Optimal | none | 1.3 h | 33 g |
-| `truck`, each | 0.12mm Fine | none | 19 min | 2.3 g |
+| `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
-| `truck_metal`, each | 0.12mm Fine | none | 19 min | 2.3 g |
+| `truck_metal`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne | none; add an outer brim | 13 min | 0.7 g |
-| `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 8.3 h | 144 g |
+| `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.1 h | 150 g |
 
 - The shell's only supports are under the four screw blocks in the doorways. Scrape those flat: the chassis seats there.
 - The ceiling is a bridge: 17 mm across along the car, 15 mm long at the doors and in the cab. Sag shows only from inside.
@@ -43,9 +43,9 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 1. **Wheels.** Glue up the printed wheelsets, or choose bought ones: see "Wheels". Let the glue set.
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the bearings and turns there.
 3. Set the interior on the chassis. The cab goes at the end with the pilot.
-4. Lower the shell over both. Screw it on from below through the four holes near the doors, M2 x 5.
-5. Screw the trucks on, M2 x 8, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
-   Longer screws come up through the floor.
+4. Lower the shell over both. Screw it on from below through the four holes near the doors, M2 x 6.
+5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
+   Do not use longer screws: in the shell they hit the end of the hole, and in the trucks they come up through the floor.
 6. Couplers go on the flat pads at each end.
 
 ## Wheels
@@ -92,8 +92,9 @@ It needs openscad, numpy and scipy. It checks:
   a second opinion if it is installed. Parts must fit the bed, and the assembled car must have the published size.
 - **Fit:** shell, chassis and interior do not touch when assembled, nor at 2 and 15 heights on the way in. Trucks swing 12 degrees each way
   with printed, R46 and bought wheels. Axles turn freely in the trucks, with every kind of wheel, and fit the recesses in the wheels.
+  Screws with 5 mm heads reach their seats, with room for the screwdriver.
 - **Wheels:** tread and flange the same as the R46's, if `../r46` is there.
-- **Controls:** five cases that must collide, to show that the checks can fail.
+- **Controls:** six cases that must collide, to show that the checks can fail.
 
 How smooth the curves are is set by `facet_deg` (degrees from one facet to the next) and `$fn`.
 
