@@ -9,7 +9,7 @@
 | Inside, rear half | `interior_rear_even`: 118 seats in all | `interior_rear_odd_lav`: restroom, 114 seats in all |
 | Under the floor | `chassis_even` | `chassis_odd_lav` |
 
-Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. Test-printed so far: the truck and the glue-up wheels. The axle clips and the fit of the axles in
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. Test-printed so far: the truck and the glue-up wheels. The axle clips and the fit of the axles in
 the wheels were too loose. Both are tighter now, but the new versions have not been printed yet.
 
 ## Family photo
@@ -44,7 +44,10 @@ knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 The pictures are computer renderings of the STLs, painted, with the decals on and clear sheet in the windows. Couplers are not shown.
 
 ## Printing
-Estimates from slicing these files in Bambu Studio 2.9.2, X1C 0.4 mm profiles, Bambu PLA Basic, textured plate.
+**Print everything with the 0.4 mm nozzle.** We do, and no part needs a finer one. The 0.12 and 0.16 mm in the table are layer heights, from Bambu Studio's
+profiles for the 0.4 mm nozzle.
+
+Times and weights are estimates from slicing these files in Bambu Studio 2.9.2 for the X1C, Bambu PLA Basic, textured plate.
 Print every part the way its STL lies. The long ones lie diagonally on purpose: do not let auto-arrange turn them.
 
 **Recommended with a Garolite (G10) build plate:**
@@ -52,7 +55,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 - A 5 mm brim on all the big pieces: "Outer brim only" for the chassis and interior halves, "Outer and inner brim" for the shell.
   With it the shell and the chassis still fit the 256 mm bed, with at least 7 mm to spare.
 
-| Part | Profile | Supports | Time | Plastic |
+| Part | Profile (0.4 mm nozzle) | Supports | Time | Plastic |
 |---|---|---|---|---|
 | `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
 | `interior_front`, `interior_rear_even` or `interior_rear_odd_lav`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
