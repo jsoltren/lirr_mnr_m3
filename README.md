@@ -202,7 +202,7 @@ See RESEARCH.md for sources and confidence.
 - **Underfloor:** each side of each car follows photos of that side: even 9818 (right) and 9946 (left), odd 9837, 9861 and 9945 (right) and 9773 (left). Cars changed over
   the years: 9837 and 9861 have open air equipment where 9945 has the shallow box at the right rear. What about half of the boxes are is not known.
 - Skirt bottom is one level at 40 in. On the real car it is about 38 in at the cab and 41-42 in along the sides. Level, it lies flat on the bed.
-- **Trucks** follow the exploded view and tables of the GSI G70 truck for the LIRR M3 in the report DOT/FRA/ORD-96/01 (see RESEARCH.md; not included here). Frame, equalizer beams, springs,
+- **Trucks** follow the exploded view and tables of the GSI G70 truck for the LIRR M3 in the report DOT/FRA/ORD-96/01 ([included here](docs/DOT-FRA-ORD-96-01-Design%20Data%20on%20Suspension%20Systems%20of%20Selected%20Rail%20Passenger%20Cars.pdf), 7 MB; the M3 is in section A1.3, PDF pages 107 to 119). Frame, equalizer beams, springs,
   brakes and motors are one piece; the bolster with its air springs, dampers and anchor rods is part of the chassis, because on the
   real car too it stays square to the body while the frame turns under it.
 - Wheels are 33 in, as on the R46; the real ones are 32 in new. That is 0.3 mm on the model.
@@ -213,6 +213,7 @@ See RESEARCH.md for sources and confidence.
 
 ## License
 - **Models and documents** (`stl/`, `docs/`, the PDFs, README and RESEARCH): CC BY 4.0, see `LICENSE`.
+- **Exception:** the report DOT/FRA/ORD-96/01 in `docs/` is a publication of the US Department of Transportation, released to the public. It is not ours to license.
 - **Code** (`m3.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
 - **Not covered:** the logos and names of the MTA, the Long Island Rail Road and Metro-North are trademarks of the Metropolitan Transportation Authority. The decals are
   for your own models. This project is not connected with or endorsed by the MTA.

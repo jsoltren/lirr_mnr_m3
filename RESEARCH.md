@@ -198,7 +198,7 @@ So in 2001 the nose was very likely still plain, and there were probably cars wi
 - Left out: "NO SMOKING" over the name, the telephone and wheelchair signs of the M2 [n], since nothing shows them on an M3A.
 
 ## Trucks (D)
-The DOT report [9] has an exploded view of this truck (PDF page 108, A1-30), a schematic (A1-31) and tables (A1-32 to A1-41). The PDF is not in this repository.
+The DOT report [9] has an exploded view of this truck (PDF page 108, A1-30), a schematic (A1-31) and tables (A1-32 to A1-41). The PDF is [in `docs/`](docs/DOT-FRA-ORD-96-01-Design%20Data%20on%20Suspension%20Systems%20of%20Selected%20Rail%20Passenger%20Cars.pdf).
 The truck in the model was redrawn from it. Before that its frame was a guess.
 
 | Part | Report, inches | In the model |

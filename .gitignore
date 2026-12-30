@@ -3,3 +3,4 @@ result.json
 ._*
 docs/*.pdf
 !docs/chassis_labels.pdf
+!docs/DOT-FRA-ORD-96-01-*.pdf
