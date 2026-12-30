@@ -11,6 +11,8 @@
 
 Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-printed yet.**
 
+"The R46" below is an earlier HO model of the New York subway car by the same author. It is not needed to build this one.
+
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
 | `shell` | 1 | body with its ceiling and luggage racks built in, open windows | 296 long; 230 x 230 on the bed |
@@ -185,3 +187,9 @@ See RESEARCH.md for sources and confidence.
 - Luggage racks reach 11 in out and rise 45 degrees, instead of about 16 in and 18 degrees, to print without supports.
 - Decals follow photos of 9773, 9945, 9946, 9818 and 9825 to about 2 in (0.6 mm). Print too small to read there is drawn as plain lines.
 - Left out: horns and antenna, wiper, hoses, chains, amber door lights.
+
+## License
+- **Models and documents** (`stl/`, `docs/`, the PDFs, README and RESEARCH): CC BY 4.0, see `LICENSE`.
+- **Code** (`m3.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
+- **Not covered:** the logos and names of the MTA, the Long Island Rail Road and Metro-North are trademarks of the Metropolitan Transportation Authority. The decals are
+  for your own models. This project is not connected with or endorsed by the MTA.
