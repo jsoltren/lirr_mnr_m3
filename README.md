@@ -61,8 +61,9 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 ![Cut through the shell with the odd car's interior, and the rear end of that interior](docs/interior.png)
 
 - **Restrooms:** odd-numbered cars have one, even cars do not. In odd cars the bench for three behind the second door is on the left, across from the lavatory.
-- **Wheelchair space:** a photo of one LIRR car shows no seats in front of the second door on the right side. Which cars have that is not known, so it is
-  only an option, for either interior: `openscad -o interior_lav.stl -D 'part="interior_lav"' -D chair_space=true m3.scad`
+- **Wheelchair space:** a photo of one LIRR car shows no seats in front of the second door on the right side. It is probably the even cars: both even cars
+  in the photos have a wheelchair sign outside at that door, and neither odd one does. Still an option, not in `interior.stl`:
+  `openscad -o interior.stl -D 'part="interior"' -D chair_space=true m3.scad`
 - The ceiling follows photos: a flat panel with lights across it between round coves, lower at the doors, ribbed grilles, luggage racks.
 
 ## Chassis
@@ -110,6 +111,23 @@ backs of the wheels. Check that, or use an NMRA gauge, and see that the wheels r
 
 The trucks turn 12 degrees each way without touching anything. A 24 in curve needs about 10.
 
+## Decals and paint
+`decals/M3_decals_9773-9774.pdf` has everything for one pair, with spares, at full size. Print it at 100%; the rulers must measure 100 mm.
+
+| Page | Print on | What is on it |
+|---|---|---|
+| 1 | clear waterslide film | front MTA logos, METROPOLITAN TRANSPORTATION AUTHORITY, black car numbers, flags and "We serve with pride" |
+| 2 | white waterslide film | yellow front bands with number and lamp holes, side logo panels, number plates, yellow door sills, warning signs, wheelchair signs |
+| 3 | paper | where each one goes, on both sides and both ends of both cars |
+| 4 | paper | paint colors, printing and order of work |
+
+For another pair: `python3 decals/decals.py 9945` (either car's number; needs pycairo). Home printers cannot print white, hence the two films.
+The black panel round the engineer's window and the black storm door are paint, not decals: the raised frames leave too narrow a strip.
+
+**Metro-North:** `decals/M3A_decals_8022-8023.pdf` dresses the same model as a pair of M3As, laid out the same way: chevrons and logo panel for the front, the blue
+side band with the number, side logos and signs. For another pair: `python3 decals/decals_mnr.py 8120`. The blue round the front windows is paint; page 2 has a
+swatch to match. The model stays an LIRR car in one visible way: twin headlights, where the M3A has a single round one.
+
 ## Rebuilding
 
     python3 tools/build.py              # all STLs and all checks, about 4 minutes
@@ -138,5 +156,5 @@ See RESEARCH.md for sources and confidence.
 - Wheels are 33 in, as on the R46; the real ones are 32 in new. That is 0.3 mm on the model.
 - Seats are 17 in wide instead of about 19, to clear the shell's thick walls, and solid underneath.
 - Luggage racks reach 11 in out and rise 45 degrees, instead of about 16 in and 18 degrees, to print without supports.
-- Smooth, for decals: number plate, MTA logo, flags, yellow band.
+- Decals follow photos of 9773, 9945, 9946, 9818 and 9825 to about 2 in (0.6 mm). Print too small to read there is drawn as plain lines.
 - Left out: horns and antenna, wiper, hoses, chains, amber door lights.

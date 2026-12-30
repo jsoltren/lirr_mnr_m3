@@ -48,7 +48,8 @@ Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft
 - **Doors:** at the quarter points, two leaves. An indicator light over each is lit red while it is open.
 - **Later:** 9776 was wrecked in the 1990s and its mate 9775 became adhesion car E775; 9901-9902 became E901-E902 in 2018. 9870 burned in 2013, and its mate 9869 then ran
   with 9772. Twenty cars were stripped for parts from 2011 to 2013 and scrapped in 2018. More left on flat cars in November 2021. Some went back into service in August 2022.
-- **For lettering:** the older cars have the two-tone "M" logo, later covered by the blue MTA disc. A horizontal yellow band marks a car without PTC, which may not lead a train (9825 in 2022).
+- **For lettering:** the older cars have the two-tone "M" logo, later covered by the blue MTA disc. The page [2] says a horizontal yellow band marks a car without PTC, which may not lead a train (9825 in 2022).
+  That cannot be the band across the front: 9779 leads a train with it in 2007, 9772 and 9925 in 2019. What it looked like is not known.
   "Watch the Gap" signs beside the doors: diamond shape 1990-2009, triangle since. An emergency access label is on the other side of the door.
 
 ## What makes it an M3
@@ -81,6 +82,7 @@ Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft
   So the LIRR's B car is the brochure's, mirrored. That fits 9837 [6], an odd car whose bench for three is on the left at the front. Then the front and middle are
   the same as in even cars, and only the rear differs. Seats: 114 (118 less 4). The sinks were removed later and the water shut off [2]; the model has the counter.
 - **Wheelchair space:** the 2012 LIRR photo [2] shows a wheelchair sign on the partition at the second door, right side, and no seats behind it. Car number not known. Optional in the model.
+  Probably the even cars: 9946 (left) and 9818 (right) have a blue wheelchair sign outside at the second door, 9773 (left) and 9945 (right) do not.
 - Not found: any other kind of interior. Metro-North refreshed some M3As in 2006/07; the LIRR's kept wood grain and red and blue seats [1].
 - **Seat backs:** the aisle seat of a bench for three has a lower back with a grab rail [c] [6].
 - **Ducts:** tapered housings against the wall, one per side, behind the louvers [c].
@@ -104,6 +106,51 @@ Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft
   signal speeds in front, horn, acknowledgment lever, uncoupling switch and ammeter at the left, buzzer and brake pipe charge at the right. A tray for the timetable was added with
   PTC. The model has the controller, reverser and display.
 - **Colors, for painting:** LIRR cars have red and blue seats, wood-grain bulkheads, beige walls and ceiling, wallpaper with the state seal, tan ribbed floor in the doorways.
+
+## Markings (M)
+For `decals/decals.py`. Inches: x from the cab face, z above the rail, y from the middle of the car. Measured on 9773 [h], 9945 and 9946 [i] and 9818, against the windows and doors of the model;
+the sides agree to about 2". The main ones look the same from 9779 in 2007 to 9818 in 2024 [2].
+
+| Marking | Size | Where |
+|---|---|---|
+| Front logo: MTA disc over "Long Island / Rail Road", blue | disc 16.2, text 31 wide | opposite the engineer; disc y 28.6, z 125; the text starts under its left edge |
+| Front band, yellow | between the mouldings, z 59-79 | round to the cab joint; number on the storm door, 17.4 x 4.3, z 68.7 |
+| Black panel | y 15-51, z 83-131 | round the engineer's window, and the storm door over the yellow |
+| Side logo on a bright panel | 43 x 23, disc 9.8 | behind door 1 and ahead of door 2, z 86-109; disc on the left on both sides of the car |
+| Number, wide and square | 15 x 4 | sides: x 295, z 71; blind end: right of the door, z 81.5 |
+| Number plate | 17 x 6 | over the cab window. White on 9818, cream on 9945 and 9946 |
+| Flags, five stars, "WE SERVE WITH PRIDE" | 32 wide | x 92-125, z 114-127; not mirrored |
+| METROPOLITAN TRANSPORTATION AUTHORITY, spaced serif capitals | 3.3 high | x 347-446, 463-579, 594-670, z 117.5 |
+| "Watch the Gap" triangle | 8.5 x 9 | both sides of each door, z 117, and on each door window, z 105 |
+| Emergency access label | 16 x 8 | ahead of door 1 and behind door 2, z 106 |
+| Wheelchair sign, blue | 8 x 7 | behind door 2 of even cars, z 116 |
+| Caution label, orange; white label with a red arrow | 8 x 4; 11 x 3 | skirt, x 216 and 735; x 191 (seen on 9773 only) |
+| "DANGER 750 VOLTS" | 9 x 5 | blind end, right of the door, z 56 |
+
+- The black sign beside the gap signs, the red one at the top of the door windows and the white one with the arrow are too small to read on any of the photos.
+- The space ahead of door 2 is flat for 40.4" on the model, so the side logo decal is 40" long, not 43".
+- The outline of the MTA disc comes from `MTA New York City Subway - Roundel.svg` on Wikimedia Commons. The square numerals are drawn after the photos; Metro-North used the same ones, and 8023 shows 0 and 2. 6 was not seen.
+
+### Metro-North M3A
+For `decals/decals_mnr.py`. Sides from 8023 (left, nearly broadside, 2018), to about 3"; 8121 and 8010 (right) for what differs there. Front from the telephoto view [a] and museum car 8003 [j].
+
+| Marking | Size | Where |
+|---|---|---|
+| Chevrons, blue and white | white 5.3 of every 10.5, slope 49 degrees | front, z 59-79, round to the cab joint; rising to the middle of the storm door |
+| Front panel, blue | y to 53 at the bottom and 50 at the top | z 79 to about 134, over the storm door and round the engineer's window |
+| Front logo, white | disc 17, text 27 wide | opposite the engineer; disc y 24, z 123; text z 112 and 106. No front number |
+| Side band, blue | between the mouldings | cab joint to blind end, except at the doors |
+| Number, white, in the band | 21.6 x 6 | x 508, below the middle windows |
+| Side logo, blue | disc 9.7, about 40 long | between door 1 and the windows ahead of it, and behind door 2; disc on the left on both sides |
+| Number plate | as on the LIRR's | white |
+| Gap triangle | as on the LIRR's | the same places, but low on the door windows, z 95 |
+| Yellow shield | 5 x 5 | under the triangle behind door 1 and ahead of door 2 |
+| Orange label | 18 x 5 | under the middle windows: x 492 on the left side, about 525 on the right |
+| Wheelchair sign | 5 | even car 8010, right side, behind door 1. Not on 8121 or 8023. The LIRR's is at door 2 |
+| Labels on the skirt | orange 13 x 3, white and red 9 x 3 | x 194, about 750 and 783; estimates |
+
+- The door sills are bare metal, not yellow. The words METROPOLITAN TRANSPORTATION AUTHORITY and the flags are not there.
+- Blind ends not seen. The left side of an even car not seen.
 
 ## Trucks (D)
 The DOT report [9] has an exploded view of this truck (PDF page 108, A1-30), a schematic (A1-31) and tables (A1-32 to A1-41). The PDF is not in this repository.
@@ -174,7 +221,7 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 ## Open questions, most useful first
 1. A dimensioned M1 or M3 drawing. It would settle the skirt and the underfloor boxes. General Steel drawing 35765 would settle the truck.
 2. Whether both louvers are placed as modelled on every car: two photos of one car, one from each side.
-3. The M3's own floor plan, for the seats next to the ducts, and which cars have the wheelchair space.
+3. The M3's own floor plan, for the seats next to the ducts, and proof that the wheelchair space is in the even cars.
 4. A broadside view of the left side of an even car, underfloor; and any photo of the underside.
 5. The blind end, straight on.
 
@@ -200,6 +247,7 @@ Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(
 - [f] `LIRR M-1 Car No. 9548 - August 2023.jpg`
 - [g] `M1 interior RMLI 240727.jpg`, M1 9547
 - [h] `LIRR M3 Cars at Jamaica.jpg`, 9773
+- [j] `MNRR M3A at Danbury RR Museum.jpg`, 8003
 - [i] `Long Island Rail Road car 9945, Port Washington, March 21, 2024.jpg` and the same for 9946
 
 nycsubway.org's robots.txt disallows `/perl/show` to automated tools, which is where its LIRR photos are. Five wiki pages and three thumbnails were

@@ -551,7 +551,7 @@ module cab() {
 rows = [[51,1],[84.5,1],[118,1],[151,1]];                    // ahead of door 1: backs to the cab
 mid  = [[338,-1],[372,-1],[405.5,-1],[439,-1],[472.5,-1],[499.5,-1],[507,1],[538,1],[572,1],[605.5,1],[639,1],[672.5,1]];
 back = [[859,-1],[892.7,-1],[926.4,-1],[960.1,-1],[993.8,-1]];
-chair_space = false;                                         // true: no seats in front of the second door on the right, room for a wheelchair instead
+chair_space = false;                                         // true: no seats in front of the second door on the right, room for a wheelchair instead. Probably the even cars: they have the sign outside
 // Lavatory of the odd cars, right rear corner. Place and size from the B car in the brochure, which has it on the other side; the side, the doors
 // and the poster from photos of 9807 and M1 9547
 lav_x = [932, 984.5];  lav_y = 20;
