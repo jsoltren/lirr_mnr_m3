@@ -16,7 +16,7 @@ from scipy.spatial import cKDTree
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SCAD, OUT = os.path.join(ROOT, 'm3.scad'), os.path.join(ROOT, 'stl')
-PARTS = {'assembled': 1, 'shell': 1, 'interior_front': 1, 'interior_rear': 1, 'interior_lav_rear': 1, 'chassis': 1, 'chassis_odd': 1, 'truck': 1, 'wheels': 6, 'wheels_hollow': 6, 'truck_metal': 1, 'wheels_metal': 4}   # and how many solids each should be
+PARTS = {'assembled': 1, 'shell': 1, 'interior_front': 1, 'interior_rear_even': 1, 'interior_rear_odd_lav': 1, 'chassis_even': 1, 'chassis_odd_lav': 1, 'truck': 1, 'wheels': 6, 'wheels_hollow': 6, 'truck_metal': 1, 'wheels_metal': 4}   # and how many solids each should be
 BED = 256                                                        # mm
 IN = 25.4 / 87.1
 SIZE = [(1002 + 4.5 + 8.7) * IN, 126 * IN + 2 * .35, 156 * IN + .7 + .35]   # the assembled car: published size plus flanges and raised trim
@@ -31,10 +31,10 @@ CHECKS = ([('check_chassis', {}, True), ('check_insert', {}, True), ('check_inte
           + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False), ('check_swing', {'swing': [12], 'gear': 'hollow', 'hub_out': 1}, False), ('check_halves', {'half_gap': .2}, False),
              ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)])
 
-BIG = ['shell', 'chassis', 'chassis_odd', 'interior', 'interior_lav']                          # slow to work out: done once, and reused by whatever needs them
-NEEDS = {'shell': ['shell'], 'chassis': ['chassis'], 'chassis_odd': ['chassis_odd'], 'interior': ['interior'], 'interior_lav': ['interior_lav'], 'interior_front': ['interior'], 'interior_rear': ['interior'], 'interior_lav_rear': ['interior_lav'],
-         'check_halves': BIG[3:], 'assembled': ['shell', 'chassis', 'interior'], 'check_chassis': BIG[:3],
-         'check_insert': BIG[:3], 'check_interior': BIG, 'check_screws': BIG, 'check_lower': ['shell', 'interior', 'interior_lav'], 'check_swing': BIG[:3]}
+BIG = ['shell', 'chassis_even', 'chassis_odd_lav', 'interior_even', 'interior_odd_lav']                    # slow to work out: done once, and reused by whatever needs them
+NEEDS = {'shell': ['shell'], 'chassis_even': ['chassis_even'], 'chassis_odd_lav': ['chassis_odd_lav'], 'interior_even': ['interior_even'], 'interior_odd_lav': ['interior_odd_lav'], 'interior_front': ['interior_even'], 'interior_rear_even': ['interior_even'], 'interior_rear_odd_lav': ['interior_odd_lav'],
+         'check_halves': BIG[3:], 'assembled': ['shell', 'chassis_even', 'interior_even'], 'check_chassis': BIG[:3],
+         'check_insert': BIG[:3], 'check_interior': BIG, 'check_screws': BIG, 'check_lower': ['shell', 'interior_even', 'interior_odd_lav'], 'check_swing': BIG[:3]}
 SLOTS = threading.Semaphore(max(2, (os.cpu_count() or 4) * 2 // 3))
 
 
@@ -111,7 +111,7 @@ def build(part, tmp):
     path = os.path.join(tmp, part + '.stl')
     log, t = scad(path, {'part': part, 'pre': tmp})
     if not os.path.exists(path) or 'WARNING' in log or 'ERROR' in log:
-        return f'{part:17} FAILED\n' + '\n'.join(l for l in log.splitlines() if 'WARN' in l or 'ERR' in l)[:800], False
+        return f'{part:21} FAILED\n' + '\n'.join(l for l in log.splitlines() if 'WARN' in l or 'ERR' in l)[:800], False
     tri = read_ascii(path)
     out = os.path.join(OUT, part + '.stl')
     write_binary(out, tri)
@@ -123,7 +123,7 @@ def build(part, tmp):
         verdict += ', size as published' if abs(size - SIZE).max() < .1 else f', SIZE SHOULD BE {np.round(SIZE, 1)}'
     else:
         good &= bool(size.max() < BED)
-    msg = f'{part:17} {"ok " if good else "BAD"} {len(tri):6} faces, {bad} bad edges, {len(comp)} solid(s), {vol/1000:.1f} cm3, {" x ".join("%.1f" % x for x in size)} mm, {verdict}, {t:.0f} s'
+    msg = f'{part:21} {"ok " if good else "BAD"} {len(tri):6} faces, {bad} bad edges, {len(comp)} solid(s), {vol/1000:.1f} cm3, {" x ".join("%.1f" % x for x in size)} mm, {verdict}, {t:.0f} s'
     if len(comp) != PARTS[part]:
         msg += ''.join(f'\n     {c}' for c in sorted(comp)[:12])
     return msg, good

@@ -7,10 +7,10 @@
 // Axes: X along the car (cab face at 0, blind end at 1002 in), Y across, Z up from top of rail.
 // y>0 is the right side of the car, facing forward: the engineer's side.
 // Both cars of a married pair are this same car, coupled blind end to blind end. Inside, the odd car has a lavatory at the
-// blind end, and under the floor some of the equipment differs: interior and chassis are the even car, interior_lav and chassis_odd the odd one.
+// blind end, and under the floor some of the equipment differs: the names of the parts say _even or _odd_lav.
 
 /* [What to render] */
-part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear, interior_lav_rear, interior, interior_lav, chassis, chassis_odd, truck, wheels, wheels_hollow, truck_metal, wheels_metal]
+part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear_even, interior_rear_odd_lav, interior_even, interior_odd_lav, chassis_even, chassis_odd_lav, truck, wheels, wheels_hollow, truck_metal, wheels_metal]
 
 /* [Printing] */
 scale_ratio = 87.1;
@@ -765,8 +765,8 @@ module tip_sweep() for (t=trucks, i=[-1,1], k=[-1,1]) translate([s(t),0,0]) for 
 pre = "";  fresh = "";
 module the_shell()    if (pre=="" || fresh=="shell") shell(); else import(str(pre, "/shell.nef3"));
 odd = false;                                                 // in the checks: the odd car, with its own chassis and interior
-module the_chassis(odd=odd)  if (pre=="" || fresh=="chassis") chassis(odd); else import(str(pre, odd ? "/chassis_odd.nef3" : "/chassis.nef3"));
-module the_interior(lav=odd) if (pre=="" || fresh=="interior") interior(lav); else import(str(pre, lav ? "/interior_lav.nef3" : "/interior.nef3"));
+module the_chassis(odd=odd)  if (pre=="" || fresh=="chassis") chassis(odd); else import(str(pre, odd ? "/chassis_odd_lav.nef3" : "/chassis_even.nef3"));
+module the_interior(lav=odd) if (pre=="" || fresh=="interior") interior(lav); else import(str(pre, lav ? "/interior_odd_lav.nef3" : "/interior_even.nef3"));
 module trucks_on(a=0) for (i=[0,1]) translate([s(trucks[i]),0,0]) rotate(a) children();
 module axles() for (i=[-1,1]) translate([i*s(wheelb)/2,0,wheel_d/2]) children();
 module assembly() {
@@ -791,20 +791,20 @@ if (part=="assembly")        assembly();
 else if (part=="assembled")  assembled();
 else if (part=="shell")      diag() translate([0,0,-s(z_sill)]) the_shell();
 else if (part=="interior_front")    translate([0,0,-zf]) half(true) the_interior(false);     // both cars
-else if (part=="interior_rear")     translate([-s(x_half),0,-zf]) half(false) the_interior(false);
-else if (part=="interior_lav_rear") translate([-s(x_half),0,-zf]) half(false) the_interior(true);
-else if (part=="interior")   diag() translate([0,0,-zf]) the_interior();
-else if (part=="interior_lav") diag() translate([0,0,-zf]) the_interior(true);
-else if (part=="chassis")    diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis();        // turned over: flat floor on the bed
-else if (part=="chassis_odd") diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis(true);
+else if (part=="interior_rear_even")     translate([-s(x_half),0,-zf]) half(false) the_interior(false);
+else if (part=="interior_rear_odd_lav") translate([-s(x_half),0,-zf]) half(false) the_interior(true);
+else if (part=="interior_even")   diag() translate([0,0,-zf]) the_interior();
+else if (part=="interior_odd_lav") diag() translate([0,0,-zf]) the_interior(true);
+else if (part=="chassis_even")    diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis();        // turned over: flat floor on the bed
+else if (part=="chassis_odd_lav") diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis(true);
 else if (part=="truck")      rotate([180,0,0]) translate([0,0,-z_piv]) truck();              // turned over as well
 else if (part=="wheels")     wheels();
 else if (part=="wheels_hollow") wheels_hollow();
 else if (part=="save_shell")    render() shell();
-else if (part=="save_chassis")  render() chassis();
-else if (part=="save_chassis_odd") render() chassis(true);
-else if (part=="save_interior") render() interior();
-else if (part=="save_interior_lav") render() interior(true);
+else if (part=="save_chassis_even")  render() chassis();
+else if (part=="save_chassis_odd_lav") render() chassis(true);
+else if (part=="save_interior_even") render() interior();
+else if (part=="save_interior_odd_lav") render() interior(true);
 else if (part=="truck_metal")  rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d);     // for bought wheelsets, straight on their axles
 else if (part=="wheels_metal") wheels_metal();                                               // sleeves for bought wheelsets in the regular truck
 // interference checks: each should come out empty

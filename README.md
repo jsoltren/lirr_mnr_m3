@@ -6,8 +6,8 @@
 
 | | Even-numbered car | Odd-numbered car |
 |---|---|---|
-| Inside, rear half | `interior_rear`: 118 seats in all | `interior_lav_rear`: restroom, 114 seats in all |
-| Under the floor | `chassis` | `chassis_odd` |
+| Inside, rear half | `interior_rear_even`: 118 seats in all | `interior_rear_odd_lav`: restroom, 114 seats in all |
+| Under the floor | `chassis_even` | `chassis_odd_lav` |
 
 Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-printed yet.**
 
@@ -15,10 +15,10 @@ Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-pri
 |---|---|---|---|
 | `shell` | 1 | body with its ceiling and luggage racks built in, open windows | 296 long; 230 x 230 on the bed |
 | `interior_front` | 1 | front half of the interior, the same in every car: seats, partitions, both cabs | 144 x 29 |
-| `interior_rear` | 1 | even cars: rear half of the interior | 144 x 29 |
-| `interior_lav_rear` | 1 | odd cars, instead of `interior_rear`: lavatory in the right rear corner | 144 x 29 |
-| `chassis` | 1 | even cars: floor, underfloor equipment, pilot, bolster ends | 224 x 224 on the bed |
-| `chassis_odd` | 1 | odd cars, instead of `chassis`: other equipment in the middle | 224 x 224 on the bed |
+| `interior_rear_even` | 1 | even cars: rear half of the interior | 144 x 29 |
+| `interior_rear_odd_lav` | 1 | odd cars, instead of `interior_rear_even`: lavatory in the right rear corner | 144 x 29 |
+| `chassis_even` | 1 | even cars: floor, underfloor equipment, pilot, bolster ends | 224 x 224 on the bed |
+| `chassis_odd_lav` | 1 | odd cars, instead of `chassis_even`: other equipment in the middle | 224 x 224 on the bed |
 | `truck` | 2 | GSI G70 truck: frame, equalizer beams, springs, brakes, motors in one piece | 37 x 17 |
 | `wheels` | 2 | 4 wheels and 2 solid axles, to glue up into 2 wheelsets | |
 | `wheels_hollow` | 2 | instead of `wheels`: 4 wheels and 2 hollow axles, to screw together | |
@@ -42,8 +42,8 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 | Part | Profile | Supports | Time | Plastic |
 |---|---|---|---|---|
 | `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
-| `interior_front`, `interior_rear` or `interior_lav_rear`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
-| `chassis` or `chassis_odd` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
+| `interior_front`, `interior_rear_even` or `interior_rear_odd_lav`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
+| `chassis_even` or `chassis_odd_lav` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
 | `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
 | `wheels_hollow`, each | 0.12mm Fine | none; add an outer brim for the two axles | 16 min | 1.5 g |
@@ -72,8 +72,8 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 - **Restrooms:** odd-numbered cars have one, even cars do not. In odd cars the bench for three behind the second door is on the left, across from the lavatory.
 - **Wheelchair space:** a photo of one LIRR car shows no seats in front of the second door on the right side. It is probably the even cars: both even cars
-  in the photos have a wheelchair sign outside at that door, and neither odd one does. Still an option, not in `interior_rear.stl`:
-  `openscad -o interior_rear.stl -D 'part="interior_rear"' -D chair_space=true m3.scad`
+  in the photos have a wheelchair sign outside at that door, and neither odd one does. Still an option, not in `interior_rear_even.stl`:
+  `openscad -o interior_rear_even.stl -D 'part="interior_rear_even"' -D chair_space=true m3.scad`
 - The ceiling follows photos: a flat panel with lights across it between round coves, lower at the doors, ribbed grilles, luggage racks.
 
 ## Chassis

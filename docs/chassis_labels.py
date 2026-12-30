@@ -53,7 +53,7 @@ PARTS = [
  ('L9', 655, 734, 11, -28, UNKNOWN, 'Low box with mesh front', {'9773': '654-736', '9946': '655-736'}, '38 in out, by 9946. Perhaps air conditioning'),
  ('L10', 735, 757, 18, -50, SEEN, 'Crew step, rear', {'9773': '736-761', '8023': '729-751', '9946': 'seen'}, ''),
 ]
-CARS = {'e': ('Even car', 'chassis.stl'), 'o': ('Odd car', 'chassis_odd.stl')}
+CARS = {'e': ('Even car', 'chassis_even.stl'), 'o': ('Odd car', 'chassis_odd_lav.stl')}
 
 
 def parts(car, side=''):
@@ -305,7 +305,7 @@ def sides(c, t, car, who):
 
 
 def main():
-    t = chassis('chassis.stl')
+    t = chassis('chassis_even.stl')
     pdf = cairo.PDFSurface(os.path.join(HERE, 'chassis_labels.pdf'), PW, PH)
     pdf.set_metadata(cairo.PDFMetadata.TITLE, 'LIRR M3 chassis: what each part is')
     c = cairo.Context(pdf)
