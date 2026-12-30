@@ -152,6 +152,32 @@ For `decals/decals_mnr.py`. Sides from 8023 (left, nearly broadside, 2018), to a
 - The door sills are bare metal, not yellow. The words METROPOLITAN TRANSPORTATION AUTHORITY and the flags are not there.
 - Blind ends not seen. The left side of an even car not seen.
 
+### Metro-North M3A about 2001
+For `decals/decals_mnr_2001.py`. No dated photo of an M3A from 1997-2005 was found, so this is put together from other cars and from Rapido's artwork.
+
+| When | What | Source |
+|---|---|---|
+| 1984 | Blue band all round, "M" ball, "Metro-North Commuter Railroad" | [10] |
+| late 1990s | headlight added over the storm door | [10] |
+| about 1998, or the mid-2000s | "M" ball gives way to the MTA disc. A forum post says most M-1s and M-3s still had the ball until about 1998; Rapido says it went in the mid-2000s | [12], [10] |
+| 2006 | Both noses in service: M3A with the MTA disc on a blue panel over a plain blue nose, August [k]; M1A with chevrons, by July [l] | photos |
+
+So in 2001 the nose was very likely still plain, and there were probably cars with either logo. The decal set has both; the ball is the main one.
+
+| Marking | Size | Where | Source |
+|---|---|---|---|
+| Ball, front | 19 | opposite the engineer, y 39.4, z 122 | M2 in 2009 [m]; Rapido draws 17 |
+| Name, front: three slanted lines | 24 wide, capitals 3.1, 3.7 apart | y 26-50, z 97-107 | [m] |
+| Ball, sides | 24.5 | left of each door, z 98.5 | [11] |
+| Name, sides | 37 wide, capitals 4.5, 5.2 apart | right of each door, z 98 | M2 in 1994 [n], flattened with the window as the scale: 37.3 wide, 5.1 apart. [11] gives 37.6 |
+| METROPOLITAN TRANSPORTATION AUTHORITY | as on the LIRR's | over the windows | [11] only |
+| Number plate | as on the LIRR's | cream | [n] |
+| "Watch the Gap" diamond | about 6 x 8 | low on the door windows | [n] |
+
+- The M is white, clearly lighter than the body [m]. The storm door and the surround of the engineer's window were black, and the mouldings across the nose bright.
+- The M2s have the state seal where Rapido puts the ball on the sides, and red where the M3A has blue.
+- Left out: "NO SMOKING" over the name, the telephone and wheelchair signs of the M2 [n], since nothing shows them on an M3A.
+
 ## Trucks (D)
 The DOT report [9] has an exploded view of this truck (PDF page 108, A1-30), a schematic (A1-31) and tables (A1-32 to A1-41). The PDF is not in this repository.
 The truck in the model was redrawn from it. Before that its frame was a guess.
@@ -237,6 +263,9 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 7. https://cdn.shopify.com/s/files/1/0250/4032/2669/files/Wheel_sets_2.pdf (NorthWest Short Line wheelset catalog)
 8. https://www.intermountain-railway.com/wheels.htm
 9. "Design Data on Suspension Systems of Selected Rail Passenger Cars", DOT/FRA/ORD-96/01, section A1.3 "Powered GSI-G70 truck for LIRR M3 MU car", pages A1-29 to A1-41
+10. https://rapidotrains.com/m3-m3a-railcar-history-masterclass
+11. Brochure for Rapido's HO M3 and M3A, artwork "Blue Band / w/Headlight", https://rapidotrains.com/media/pdf/207%20-%20Budd%20M3_M3A%20Cars%20WEB%20(2).pdf
+12. https://railroad.net/the-name-metro-north-t43957.html (post of October 2007)
 
 Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(railcar). Not copied here; check each page for its license.
 - 9818: `Long Island Rail Road M3 (May 2024).jpg`; 9945 and 9946: `Long Island Rail Road car 9945 (9946), Port Washington, March 21, 2024.jpg`
@@ -251,6 +280,7 @@ Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(
 - [h] `LIRR M3 Cars at Jamaica.jpg`, 9773
 - [j] `MNRR M3A at Danbury RR Museum.jpg`, 8003
 - [i] `Long Island Rail Road car 9945, Port Washington, March 21, 2024.jpg` and the same for 9946
+- [k] `M3-Harmon.jpg`, [l] `Mnrr M1A.jpg`, [m] `MTACDOTpic.jpg`, M2 at New Haven, [n] `MNRR M2 at Stamford, 1994.jpg`
 
 nycsubway.org's robots.txt disallows `/perl/show` to automated tools, which is where its LIRR photos are. Five wiki pages and three thumbnails were
 fetched, with pauses. Its LIRR galleries are worth browsing by hand, starting at https://www.nycsubway.org/wiki/LIRR_Long_Island_Rail_Road.

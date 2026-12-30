@@ -135,6 +135,10 @@ The black panel round the engineer's window and the black storm door are paint, 
 side band with the number, side logos and signs. For another pair: `python3 decals/decals_mnr.py 8120`. The blue round the front windows is paint; page 2 has a
 swatch to match. The model stays an LIRR car in one visible way: twin headlights, where the M3A has a single round one.
 
+**Metro-North about 2001:** `decals/M3A_2001_decals_8022-8023.pdf` is the look before the chevrons: plain blue nose, "M" in a blue ball, slanted "Metro-North Commuter Railroad".
+It also has the later MTA logos for the front and sides, since some cars may already have had them by then. For another pair: `python3 decals/decals_mnr_2001.py 8046`.
+No dated photo of an M3A from those years was found; page 4 and RESEARCH.md say what it is based on.
+
 ## Rebuilding
 
     python3 tools/build.py              # all STLs and all checks, about 4 minutes
