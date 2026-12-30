@@ -12,7 +12,13 @@
 Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. Test-printed so far: the truck and the glue-up wheels. The axle clips and the fit of the axles in
 the wheels were too loose. Both are tighter now, but the new versions have not been printed yet.
 
-"The R46" below is an earlier HO model of the New York subway car by the same author. It is not needed to build this one.
+## Family photo
+![The LIRR M3 as in 2001, and the New York subway's R46 on the next track](docs/family.jpg)
+
+The M3 in its LIRR look of about 2001, next to its older sibling: the [NYC Subway R46](https://github.com/jsoltren/nyc_subway_r46), an HO model made the same way.
+"The R46" below means that project. It is not needed to build this one.
+
+## Parts
 
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
@@ -185,6 +191,7 @@ It needs openscad, numpy and scipy. It checks:
 - **Controls:** eight cases that must collide, to show that the checks can fail.
 
 `python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals, except the cut through the shell. It needs Blender, OpenSCAD and pycairo,
+and for the family photo also the R46 project in `../r46` or the folder `$R46`. It takes about 5 minutes
 and renders on the CPU unless you add `--gpu`.
 
 How smooth the curves are is set by `facet_deg` (degrees from one facet to the next) and `$fn`.
