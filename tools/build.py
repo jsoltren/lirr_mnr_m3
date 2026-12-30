@@ -16,7 +16,7 @@ from scipy.spatial import cKDTree
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SCAD, OUT = os.path.join(ROOT, 'm3.scad'), os.path.join(ROOT, 'stl')
-PARTS = {'assembled': 1, 'shell': 1, 'interior_front': 1, 'interior_rear': 1, 'interior_lav_rear': 1, 'chassis': 1, 'chassis_odd': 1, 'truck': 1, 'wheels': 6, 'truck_metal': 1, 'wheels_metal': 4}   # and how many solids each should be
+PARTS = {'assembled': 1, 'shell': 1, 'interior_front': 1, 'interior_rear': 1, 'interior_lav_rear': 1, 'chassis': 1, 'chassis_odd': 1, 'truck': 1, 'wheels': 6, 'wheels_hollow': 6, 'truck_metal': 1, 'wheels_metal': 4}   # and how many solids each should be
 BED = 256                                                        # mm
 IN = 25.4 / 87.1
 SIZE = [(1002 + 4.5 + 8.7) * IN, 126 * IN + 2 * .35, 156 * IN + .7 + .35]   # the assembled car: published size plus flanges and raised trim
@@ -25,10 +25,10 @@ CHECKS = ([('check_chassis', {}, True), ('check_insert', {}, True), ('check_inte
           + [('check_lower', {'lower': z}, True) for z in ([.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28])]    # as on the R46
           + [(c, {'odd': 1}, True) for c in ('check_chassis', 'check_insert', 'check_interior', 'check_screws')]               # the odd car: other chassis, other interior
           + [('check_lower', {'lower': z, 'odd': 1}, True) for z in ([.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28])]
-          + [('check_swing', {'swing': [a], 'gear': g, **o}, True) for g in ('printed', 'r46', 'metal') for a in (-12, 0, 12) for o in ({}, {'odd': 1})]
+          + [('check_swing', {'swing': [a], 'gear': g, **o}, True) for g in ('printed', 'hollow', 'r46', 'metal') for a in (-12, 0, 12) for o in ({}, {'odd': 1})]
           + [('check_swing', {'swing': [a], 'gear': 'flush', 'wheel_d': 10.5, **o}, True) for a in (-12, 0, 12) for o in ({}, {'odd': 1})]                  # 36 in wheels
-          + [('check_axles', {'gear': g}, True) for g in ('printed', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True), ('check_glue', {}, True), ('check_screws', {}, True)]
-          + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False), ('check_halves', {'half_gap': .2}, False),
+          + [('check_axles', {'gear': g}, True) for g in ('printed', 'hollow', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True), ('check_glue', {}, True), ('check_screws', {}, True)]
+          + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False), ('check_swing', {'swing': [12], 'gear': 'hollow', 'hub_out': 1}, False), ('check_halves', {'half_gap': .2}, False),
              ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)])
 
 BIG = ['shell', 'chassis', 'chassis_odd', 'interior', 'interior_lav']                          # slow to work out: done once, and reused by whatever needs them
@@ -78,16 +78,16 @@ def slicer_verdict(path):
     return 'slicer: manifold' if good else 'slicer: ' + ' '.join(l.strip() for l in log.splitlines() if 'manifold' in l or 'edges' in l or 'facets' in l), good
 
 
-def same_tread():
+def same_tread(part):
     """Every corner of the R46's tread and flange must lie on this wheel, if that project is next to this one. Hub and axle differ."""
     other = os.path.join(ROOT, '..', 'r46', 'stl', 'wheels.stl')
     if not os.path.exists(other):
         return 'tread = R46 tread: not checked, no ../r46', True
-    a, b = [np.unique(np.round(read_binary(f).reshape(-1, 3), 4), axis=0) for f in (os.path.join(OUT, 'wheels.stl'), other)]
+    a, b = [np.unique(np.round(read_binary(f).reshape(-1, 3), 4), axis=0) for f in (os.path.join(OUT, part + '.stl'), other)]
     a, b = [p[(np.hypot(p[:, 0], p[:, 1]) < 5.6) & (np.hypot(p[:, 0], p[:, 1]) > 4.75)] for p in (a, b)]      # the wheel at the origin, its rim only
     d = cKDTree(a).query(b)[0].max()
     good = len(b) > 100 and d < .002
-    return f'tread = R46 tread   {"ok " if good else "BAD"} {len(b)} corners within {d:.4f} mm', good
+    return f'{part}: tread = R46 tread   {"ok " if good else "BAD"} {len(b)} corners within {d:.4f} mm', good
 
 
 def inspect(tri):
@@ -160,8 +160,9 @@ def main():
         ok = True
         for j in as_completed(jobs):
             msg, good = j.result(); print(msg, flush=True); ok &= good
-    if not only and (not names or 'wheels' in names):
-        msg, good = same_tread(); print(msg); ok &= good
+    for p in ('wheels', 'wheels_hollow'):
+        if not only and (not names or p in names):
+            msg, good = same_tread(p); print(msg); ok &= good
     print('ALL OK' if ok else 'SOMETHING IS WRONG')
     sys.exit(0 if ok else 1)
 

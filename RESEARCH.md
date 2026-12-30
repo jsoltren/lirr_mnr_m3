@@ -227,7 +227,8 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 | Chassis clearance | 0.25 mm per side |
 | Interior partitions | 0.85 mm, two lines of a 0.4 nozzle |
 | Bearings | bore .3 mm over the axle, mouth .23 mm under it |
-| Printed wheelsets | 3.6 mm axle, 1.5 mm into each wheel, .25 mm wider recess, 14.4 mm between wheels |
+| Printed wheelsets, glued | 3.6 mm axle, 1.5 mm into each wheel, .25 mm wider recess, 14.4 mm between wheels |
+| Printed wheelsets, screwed | from the R46: 3.6 mm axle with 2.0 mm bore, 1.8 mm hole in the wheel, M2 x 6. Head (5 x 1.7) seated .7 mm below the wheel face; about 4 mm of thread in the axle. Clear to 13 degrees of swing; on the R46's 1 mm hub it touches the brackets somewhere between 8 and 10 |
 | Bought wheelsets | 33" HO, code 110, 3/32" or 2.0 mm shaft, axle up to 1.018" |
 
 - `wheels.stl` has the R46's tread and flange with rounder circles: every corner of that part of the R46's mesh lies on it. The dished face, hub and axle end follow the DOT drawing.

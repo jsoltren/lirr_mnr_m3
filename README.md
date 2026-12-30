@@ -20,12 +20,14 @@ Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-pri
 | `chassis` | 1 | even cars: floor, underfloor equipment, pilot, bolster ends | 224 x 224 on the bed |
 | `chassis_odd` | 1 | odd cars, instead of `chassis`: other equipment in the middle | 224 x 224 on the bed |
 | `truck` | 2 | GSI G70 truck: frame, equalizer beams, springs, brakes, motors in one piece | 37 x 17 |
-| `wheels` | 2 | 4 wheels and 2 axles, to glue up into 2 wheelsets | |
+| `wheels` | 2 | 4 wheels and 2 solid axles, to glue up into 2 wheelsets | |
+| `wheels_hollow` | 2 | instead of `wheels`: 4 wheels and 2 hollow axles, to screw together | |
 | `truck_metal` | 2 | instead of `truck`: the same truck with smaller bearings, for bought metal wheelsets | 37 x 17 |
 | `wheels_metal` | 2 | instead of `wheels`: not wheels, but sleeves to put bought wheelsets in the regular `truck` | |
 | `assembled` | - | the whole even car fused into one solid, to look at and share | 296 long |
 
-Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), glue for the wheels and the interior, body-mount
+Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), 8 more for `wheels_hollow`
+(self-tapping), glue for the interior and for the solid `wheels`, body-mount
 knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
 ## Printing
@@ -44,6 +46,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 | `chassis` or `chassis_odd` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
 | `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
+| `wheels_hollow`, each | 0.12mm Fine | none; add an outer brim for the two axles | 16 min | 1.5 g |
 | `truck_metal`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne | none; add an outer brim | 13 min | 0.7 g |
 | `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 10.8 h | 163 g |
@@ -55,7 +58,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
 ## Putting it together
-1. **Wheels.** Glue up the printed wheelsets, or choose bought ones: see "Wheels". Let the glue set.
+1. **Wheels.** Screw or glue the printed wheelsets together, or choose bought ones: see "Wheels".
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the bearings and turns there.
 3. Glue the two halves of the interior onto the chassis. The cab goes at the end with the pilot. Trim the brim off the cut edges first: they meet in the
    middle, between the two benches that stand back to back. Keep glue out of the screw holes.
@@ -92,17 +95,26 @@ The axle turns in the truck between the wheels. That is the only difference betw
 
 | File | What it is | Takes |
 |---|---|---|
-| `truck` | regular truck, bearings for a 3.6 mm axle | printed `wheels`; the R46's printed wheels; bought wheelsets with `wheels_metal` sleeves on |
+| `truck` | regular truck, bearings for a 3.6 mm axle | printed `wheels` or `wheels_hollow`; the R46's printed wheels; bought wheelsets with `wheels_metal` sleeves on |
 | `truck_metal` | the same truck, bearings for a bare 3/32 in (2.38 mm) metal axle | bought metal wheelsets as they come |
-| `wheels` | 4 plastic wheels and 2 plastic axles | |
+| `wheels` | 4 plastic wheels and 2 solid plastic axles: glue | |
+| `wheels_hollow` | 4 plastic wheels and 2 hollow plastic axles: M2 x 6 screws | |
 | `wheels_metal` | 4 plastic sleeves, no wheels. They make a thin metal axle 3.6 mm thick | |
 
 So there are three ways to do it:
-1. **All printed:** `truck` + `wheels`. For display.
+1. **All printed:** `truck` + `wheels_hollow` (screws) or `wheels` (glue).
 2. **Bought wheels, for running:** `truck_metal` + metal wheelsets. Nothing else to print.
 3. **Bought wheels in trucks you already have:** `truck` + `wheels_metal` + metal wheelsets.
 
-**Printed.** Each wheel has a recess in its back, 1.5 mm deep, and each axle is a solid 3.6 mm rod, 17.4 mm long. Trim the brim off the axles. Put
+**Printed, screwed together (`wheels_hollow`).** The R46's wheels and axle tubes, which have worked very well with **M2 x 6 self-tapping pan head screws**. Trim the brim off
+the axles, hold one against the back of a wheel and drive a screw through the wheel into it, then do the other end. The length of the axle sets the gauge, 14.4 mm.
+Stop as soon as the screw is snug. Check that the wheels run true, then snap the wheelset into the truck.
+- Holes and size are the R46's: 1.8 mm through the wheel, 2.0 mm in the axle, 9.6 mm tread. Both models use 33 in wheels, so nothing had to be scaled.
+- One change: the screw head sits in a shallow dish instead of on a hub. On a hub it would hit the brackets beside the truck in curves. So the R46's own `wheels.stl`
+  with screws fits here too, but turns only 8 degrees each way, not 12.
+- To adjust: `wheel_hole`, `axle_bore`, and `hub_out` for the depth of the head (`hub_out=1` is the R46's hub).
+
+**Printed, glued (`wheels`).** Each wheel has a recess in its back, 1.5 mm deep, and each axle is a solid 3.6 mm rod, 17.4 mm long. Trim the brim off the axles. Put
 a drop of glue in a recess, push the axle in until it stops, and do the other wheel. The bottoms of the recesses set the gauge: 14.4 mm between the
 backs of the wheels. Check that, or use an NMRA gauge, and see that the wheels run true before the glue sets. Then snap the wheelset into the truck. The recess is
 .25 mm wider than the axle; if yours is tight or loose, change `axle_fit`. Tread and flange are exactly the R46's, and the R46's own
@@ -148,11 +160,11 @@ It needs openscad, numpy and scipy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives
   a second opinion if it is installed. Parts must fit the bed, and the assembled car must have the published size.
 - **Fit, for the even and the odd car:** shell, chassis and interior do not touch when assembled, nor at 2 and 15 heights on the way in. Trucks swing 12 degrees each way
-  with printed, R46 and bought wheels. Axles turn freely in the trucks, with every kind of wheel, and fit the recesses in the wheels.
+  with printed (glued, and screwed with the heads in place), R46 and bought wheels. Axles turn freely in the trucks, with every kind of wheel, and fit the recesses in the wheels.
   Screws with 5 mm heads reach their seats, with room for the screwdriver.
 - **Wheels:** tread and flange the same as the R46's, if `../r46` is there.
 - **Interior halves:** together they are exactly the whole tray, in the even and in the odd car.
-- **Controls:** seven cases that must collide, to show that the checks can fail.
+- **Controls:** eight cases that must collide, to show that the checks can fail.
 
 How smooth the curves are is set by `facet_deg` (degrees from one facet to the next) and `$fn`.
 

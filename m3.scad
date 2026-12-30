@@ -10,7 +10,7 @@
 // blind end, and under the floor some of the equipment differs: interior and chassis are the even car, interior_lav and chassis_odd the odd one.
 
 /* [What to render] */
-part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear, interior_lav_rear, interior, interior_lav, chassis, chassis_odd, truck, wheels, truck_metal, wheels_metal]
+part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear, interior_lav_rear, interior, interior_lav, chassis, chassis_odd, truck, wheels, wheels_hollow, truck_metal, wheels_metal]
 
 /* [Printing] */
 scale_ratio = 87.1;
@@ -25,6 +25,9 @@ wheel_d     = 9.6;   // 33 in HO wheel tread, as on the R46; the real ones are 3
 journal_d   = 3.6;   // what turns in the truck: 3.6 = the printed axle, and the spacer tube of the R46's wheels
 axle_fit    = 0.25;  // how much wider than the axle the recess in the back of a wheel is: room for glue
 rod_d       = 1.75;  // filament axle of the R46's wheels
+wheel_hole  = 1.8;   // wheels_hollow: hole through each wheel, as on the R46. The screw cuts into it
+axle_bore   = 2.0;   // wheels_hollow: bore of the axle, as on the R46. It prints narrower, so an M2 self-tapping screw grips
+hub_out     = -0.7;  // wheels_hollow: where the screw head sits, from the face of the wheel. 1.0 out on the R46; here it is sunk, to clear the brackets on the chassis in curves
 metal_d     = 2.38;  // shaft of a bought HO wheelset between its wheels, for truck_metal: 3/32 in. Some have 2.0 mm: measure yours.
 screw_l     = 6;     // all screws are M2 x 6 with a pan head 5 mm across
 screw_pilot = 1.7;   // hole that the thread cuts into
@@ -703,6 +706,23 @@ module wheels() {
   for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) wheel();
   for (i=[0,1]) translate([26+i*7, 6.5, 0]) axle();
 }
+// The same for one truck, to screw together: 4 wheels and 2 hollow axles, from r46.scad. The axle butts against the backs of the
+// wheels, which sets the gauge, and an M2 x 6 pan head self-tapping screw goes in through each wheel
+module hollow_wheel() difference() {
+  union() {
+    difference() { tread(); translate([0,0,2.6+min(-.5,hub_out)]) cylinder(d=wheel_d-1.6, h=2); }
+    cylinder(d=journal_d, h=2.6+hub_out);
+  }
+  translate([0,0,-1]) cylinder(d=wheel_hole, h=9);
+}
+module hollow_axle() difference() {
+  cylinder(d=journal_d, h=wheel_gap);
+  translate([0,0,-1]) cylinder(d=axle_bore, h=wheel_gap+2);
+}
+module wheels_hollow() {
+  for (i=[0,1], j=[0,1]) translate([i*13, j*13, 0]) hollow_wheel();
+  for (i=[0,1]) translate([26+i*6, 6, 0]) hollow_axle();
+}
 // Snap-on sleeves, which bring the bare axle of a bought wheelset up to the 3.6 mm that the regular truck takes.
 // Two for each of two shaft sizes: 3/32 in, and 2.0 mm (marked with a notch in the rim). A slot along each lets it click over the axle.
 sleeve_l = 13.8;                                             // wheels are 14.2 to 14.6 apart, back to back
@@ -719,6 +739,11 @@ module axle_rod(d, len, tip) rotate([90,0,0]) { cylinder(d=d, h=len-2*tip, cente
 module wheelset() rotate([90,0,0]) {
   cylinder(d=journal_d, h=wheel_gap+1, center=true);
   for (k=[0,1]) mirror([0,0,k]) translate([0,0,wheel_gap/2]) wheel(solid=true);
+}
+// Screwed together, with the heads of the screws: 5 mm across and up to 1.7 high
+module hollow_wheelset() rotate([90,0,0]) {
+  cylinder(d=journal_d, h=wheel_gap, center=true);
+  for (k=[0,1]) mirror([0,0,k]) translate([0,0,wheel_gap/2]) { hollow_wheel(); translate([0,0,.5]) cylinder(d=wheel_hole+.1, h=1); translate([0,0,2.6+hub_out-e]) cylinder(d=5, h=1.7+e); }
 }
 // The R46's: spacer tube, and filament with pointed ends, 25.6 mm
 module r46_wheelset() {
@@ -774,6 +799,7 @@ else if (part=="chassis")    diag() rotate([180,0,0]) translate([0,0,-zf]) the_c
 else if (part=="chassis_odd") diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis(true);
 else if (part=="truck")      rotate([180,0,0]) translate([0,0,-z_piv]) truck();              // turned over as well
 else if (part=="wheels")     wheels();
+else if (part=="wheels_hollow") wheels_hollow();
 else if (part=="save_shell")    render() shell();
 else if (part=="save_chassis")  render() chassis();
 else if (part=="save_chassis_odd") render() chassis(true);
@@ -815,9 +841,10 @@ head_d = 5;                                                  // for check_screws
 // The core of the thread is thinner than its hole, so whatever this touches is really in the way
 module screw() { cylinder(d=1.5, h=screw_l); translate([0,0,-20.02]) cylinder(d=head_d, h=20); }
 lower = [5];  swing = [12];
-gear = "printed";   // running gear in the checks: printed, r46 (pointed axles), metal (truck_metal), sleeve (bought ones in the regular truck), flush (NWSL)
+gear = "printed";   // running gear in the checks: printed, hollow (with screws), r46 (pointed axles), metal (truck_metal), sleeve (bought ones in the regular truck), flush (NWSL)
 module on_axle() {
   if (gear=="printed") wheelset();
+  else if (gear=="hollow") hollow_wheelset();
   else if (gear=="r46") r46_wheelset();
   else if (gear=="flush") metal_wheelset(len=20.24);
   else metal_wheelset();
