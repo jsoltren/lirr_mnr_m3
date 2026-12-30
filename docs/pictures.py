@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Draws the README's pictures from the STLs, with paint and decals in place.
+
+    python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
+
+Pictures: train, front, liveries, exploded, interior, truck (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
+--draft: half size and quick, into the folder $DRAFTS or the current one.
+The script runs twice: under Python it draws the paint and decals as textures, then Blender runs it again to render. After the R46's docs/pictures.py.
+"""
+import math, os, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+PICTURES = ("train", "front", "liveries", "exploded", "interior", "truck")
+K = 9                                            # texture pixels per prototype inch
+SCALE, L, JOINT = 87.1, 1002, 20.5
+def s(v): return v * 25.4 / SCALE
+Z0, Z1, HS = 30, 160, 95                         # texture windows: heights, and half the way round the cab
+SETS = {"lirr": (9773, 9774), "lirr01": (9821, 9822), "mnr": (8023, 8022), "mnr01": (8023, 8022)}
+
+# ================= Under Python: textures, and the parts that have no STL of their own =================
+def prepare(tmp):
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, os.path.join(ROOT, "decals"))
+    import cairo, json
+    import decals as D, decals_2001 as D1, decals_mnr as M, decals_mnr_2001 as M1
+    def sheet(name, w, x0, draw):
+        """Transparent image w inches wide with x0 at its left edge, from Z0 to Z1; draw(c) works in inches, down is positive."""
+        im = cairo.ImageSurface(cairo.FORMAT_ARGB32, round(w*K), round((Z1-Z0)*K)); c = cairo.Context(im)
+        o = cairo.FontOptions(); o.set_hint_style(cairo.HINT_STYLE_NONE); o.set_hint_metrics(cairo.HINT_METRICS_OFF); c.set_font_options(o)
+        c.scale(K, K); c.translate(-x0, Z1); draw(c); im.write_to_png(os.path.join(tmp, name + ".png"))
+    def at(c, x, z, f): c.save(); c.translate(x, -z); f(D.Pen(c)); c.restore()
+    def lamps(p):                                # outer lamps red, inner ones clear, and the twin headlight in its black housing
+        for a in (-45, -32, 32, 45): p.circle(a, 68.2, 3.6); p.fill(D.RED if abs(a) > 40 else D.WHITE)
+        p.box(0, 145.5, 20, 13, D.INK)
+        for a in (-4.3, 4.3): p.circle(a, 145.5, 3.5); p.fill(D.WHITE)
+    def front(kind, num):
+        def go(c):                               # seen from in front, unrolled round the corners. p: flat view, bent to that
+            p = D.Pen(c, lambda y, z: (D.front_s(y, z), z)); zm = sum(D.BAND_Z)/2
+            if kind.startswith("lirr"):
+                p.box(-33.8, 107, 36, 49.5, D.INK, 4); p.box(0, 107.3, 30.4, 49, D.INK); at(c, 0, zm, D.band(num, False))
+                if kind == "lirr": at(c, 36.1, 117.6, D.front_logo)
+                else: at(c, D1.PATCH_S, D1.PATCH_Z, D1.patch)
+            elif kind == "mnr":
+                p.poly(D.fillet([(-53.3, 79, 0), (53.3, 79, 0), (49.8, 133, 2.6), (-49.8, 133, 2.6)])); p.fill(M.BLUE)
+                at(c, 0, M.ZM, M.front_band()); at(c, (M.P_S0 + M.P_S1)/2, (M.P_Z0 + M.P_Z1)/2, M.panel)
+            else:
+                p.poly(D.fillet([(-51, 83, 3), (15.2, 83, 0), (15.2, 133, 0), (-49, 133, 3)])); p.fill(D.INK); at(c, 0, M.ZM, M1.front_band)
+                at(c, M1.BALL_Y, M1.BALL_Z, M1.FRONT_BALL); at(c, M1.WORDS_Y, M1.WORDS_Z, M1.FRONT_WORDS)
+            lamps(p)
+        return go
+    marks = {"lirr": D.side_marks, "lirr01": D1.side_marks, "mnr": M.side_marks, "mnr01": M1.side_marks}
+    def on_glass(x, z): return 88 < z < 121.5 and any(abs(x - d - j*12.6) < 7.3 for d in D.DOORS for j in (-1, 1))
+    for kind, nums in SETS.items():
+        for num in nums:
+            sheet(f"front_{kind}{num}", 2*HS, -HS, front(kind, num))
+            for k in (-1, 1):
+                for glass in (False, True):
+                    def side(c):
+                        for _, x, z, f in marks[kind](num, k):
+                            if on_glass(x, z) == glass: at(c, x if k < 0 else L - x, z, f)
+                    sheet(f"{'glass' if glass else 'side'}_{kind}{num}{k:+d}", L, 0, side)
+    z = list(range(30, 161)); json.dump({"plan": D.PLAN, "plan_s": D.PLAN_S, "z": z, "halfw": [D.halfw(v) for v in z]}, open(os.path.join(tmp, "shape.json"), "w"))
+    glass = "difference() { body(-.9); body(-1.05); translate([-20,-50,0]) cube([400,100,s(83)]); translate([-20,-50,s(134)]) cube([400,100,50]); translate([s(Lb)-1,-50,0]) cube([9,100,99]); }"
+    loose = lambda k, what: f"translate([0,{k}*7.2,0]) rotate([{-90*k},0,0]) {{ {what} }}"
+    jobs = []
+    for name, what in (("wheelset", "wheelset();"), ("glass", glass), ("rod", "rotate([90,0,0]) translate([0,0,-wheel_gap/2]) hollow_axle();"),
+                       ("disks", "".join(loose(k, "translate([0,0,4]) hollow_wheel();") for k in (-1, 1))),
+                       ("screws", "".join(loose(k, "translate([0,0,10]) difference() { union() { cylinder(d=2, h=6); translate([0,0,5.99]) cylinder(d1=5, d2=4.2, h=1.7); }"
+                                                   " for (a=[0,90]) rotate(a) translate([-1.3,-.3,6.9]) cube([2.6,.6,2]); }") for k in (-1, 1)))):
+        f = os.path.join(tmp, name + ".scad")
+        open(f, "w").write(f'include <{ROOT}/m3.scad>\npart="none";\n{what}\n'); jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
+    if any([j.wait() for j in jobs]): sys.exit("OpenSCAD failed")
+
+def main():
+    a = sys.argv[1:]; names = [x for x in a if not x.startswith("--")] or list(PICTURES)
+    if set(names) - set(PICTURES) or {x for x in a if x.startswith("--")} - {"--draft", "--gpu"}: sys.exit(__doc__)
+    with tempfile.TemporaryDirectory() as tmp:
+        prepare(tmp)
+        threads = [] if "--gpu" in a else ["-t", str(max(1, (os.cpu_count() or 4)*3//4))]        # leave some of the computer free
+        subprocess.run(["blender", "-b", "--factory-startup", *threads, "--python-exit-code", "1", "-P", os.path.abspath(__file__), "--",
+                        tmp, "draft" if "--draft" in a else "final", "gpu" if "--gpu" in a else "cpu", *names], check=True)
+
+# ================= Under Blender: scenes =================
+def render(tmp, draft, cpu, names):
+    import bpy, json
+    import numpy as np
+    from mathutils import Vector
+    U = .1                                       # Blender units per mm
+    shape = json.load(open(os.path.join(tmp, "shape.json"))); BACK, OUT = np.array(shape["plan"]).T; ROUND = np.array(shape["plan_s"])
+    def halfw(z): return np.interp(z, shape["z"], shape["halfw"])
+
+    def linear(rgb): return [v/12.92 if v <= .04045 else ((v + .055)/1.055)**2.4 for v in rgb]
+    def material(name, rgb, rough=.45, metal=0.):
+        m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Roughness"].default_value = rough; b.inputs["Metallic"].default_value = metal
+        return m
+    def art(t, png):
+        uv = t.nodes.new("ShaderNodeUVMap"); uv.uv_map = "art"
+        im = t.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(tmp, png + ".png"), check_existing=True); im.extension = "CLIP"
+        t.links.new(uv.outputs[0], im.inputs[0]); return im
+    def painted(name, rgb, png, metal, rough=.38):
+        """Bare surface with the paint and decals of the picture png over it."""
+        m = material(name, rgb, rough, metal); t = m.node_tree; b = t.nodes["Principled BSDF"]; im = art(t, png)
+        mix = t.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.inputs[6].default_value = (*rgb, 1)
+        t.links.new(im.outputs["Alpha"], mix.inputs[0]); t.links.new(im.outputs["Color"], mix.inputs[7]); t.links.new(mix.outputs[2], b.inputs["Base Color"])
+        sh = t.nodes.new("ShaderNodeMix"); sh.inputs[2].default_value = metal; sh.inputs[3].default_value = 0
+        t.links.new(im.outputs["Alpha"], sh.inputs[0]); t.links.new(sh.outputs[0], b.inputs["Metallic"]); return m
+    def glazing(name, png=None):
+        """Tinted clear sheet, thin enough not to bend the light, with the signs of the picture png on it."""
+        m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; new = t.nodes.new; b = t.nodes["Principled BSDF"]
+        clear = new("ShaderNodeBsdfTransparent"); clear.inputs[0].default_value = (.62, .66, .68, 1)
+        gloss = new("ShaderNodeBsdfGlossy"); gloss.inputs["Roughness"].default_value = .04
+        fr = new("ShaderNodeFresnel"); fr.inputs[0].default_value = 1.35; mix = new("ShaderNodeMixShader")
+        t.links.new(fr.outputs[0], mix.inputs[0]); t.links.new(clear.outputs[0], mix.inputs[1]); t.links.new(gloss.outputs[0], mix.inputs[2]); last = mix
+        if png:
+            im = art(t, png); b.inputs["Roughness"].default_value = .4; t.links.new(im.outputs["Color"], b.inputs["Base Color"])
+            last = new("ShaderNodeMixShader"); t.links.new(im.outputs["Alpha"], last.inputs[0]); t.links.new(mix.outputs[0], last.inputs[1]); t.links.new(b.outputs[0], last.inputs[2])
+        t.links.new(last.outputs[0], t.nodes["Material Output"].inputs["Surface"]); return m
+
+    def load(path):
+        bpy.ops.object.select_all(action="DESELECT"); bpy.ops.wm.stl_import(filepath=path)
+        o = bpy.context.selected_objects[0]; v = np.empty(3*len(o.data.vertices)); o.data.vertices.foreach_get("co", v); return o, v.reshape(-1, 3)
+    def store(o, v, at=(0, 0, 0), turned=False):
+        """at: where the car's origin goes, in mm. turned: with the cab the other way."""
+        if turned: v = v*(-1, -1, 1)
+        o.data.vertices.foreach_set("co", (v + np.array(at)).ravel()); o.data.update(); o.scale = (U,)*3
+    def straight(v):                             # the long parts lie at 45 degrees on the bed: turn them back, cab face at x=0
+        r = math.sqrt(.5); return np.stack([r*(v[:, 0]-v[:, 1]) + s(L)/2, r*(v[:, 0]+v[:, 1]), v[:, 2]], 1)
+    BARE, CAB = linear((.66, .67, .69)), linear((.70, .71, .72))
+    GREY, DARK, STEEL, SEAT = material("chassis", (.035, .036, .04), .55), material("truck", (.06, .06, .065), .5), material("wheel", (.45, .43, .41), .35, .8), material("tray", (.42, .06, .05), .5)
+    def part(stl, mat, fix=lambda v: v, **where):
+        o, v = load(stl); store(o, fix(v), **where); o.data.materials.clear(); o.data.materials.append(mat); return o
+    STL = os.path.join(ROOT, "stl")
+
+    def faces(o, v):                             # corners, unit normals and middles of the triangles, in prototype inches
+        me = o.data; idx = np.empty(3*len(me.polygons), int); me.loops.foreach_get("vertex_index", idx); p = (v[idx]/s(1)).reshape(-1, 3, 3)
+        n = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; return p, n, p.mean(1)
+    def side_uv(p, n, m):                        # each side as seen from outside
+        far = m[:, 1] > 0; uv = np.stack([np.where(far[:, None], L-p[..., 0], p[..., 0])/L, (p[..., 2]-Z0)/(Z1-Z0)], 2)
+        uv[~((n[:, 1]*m[:, 1] > 0) & (np.abs(n[:, 1]) > .5) & (np.abs(m[:, 1]) > halfw(m[:, 2]) - 3.5))] = -5; return uv, far
+    def shell(kind, num, **where):
+        o, v = load(os.path.join(STL, "shell.stl")); v = straight(v); v[:, 2] += s(40); p, n, m = faces(o, v); me = o.data; tag = f"{kind}{num}"
+        me.materials.clear(); cab = m[:, 0] < JOINT - .3
+        for k in (-1, 1): me.materials.append(painted(f"side{tag}{k}", BARE, f"side_{tag}{k:+d}", .45))
+        me.materials.append(painted("front" + tag, CAB, "front_" + tag, .1))
+        uv, far = side_uv(p, n, m); me.polygons.foreach_set("material_index", np.where(cab, 2, far).astype(np.int32))
+        # round the cab: distance along the surface from the middle of the face, taken from y on the face and from x past the corner
+        w = halfw(p[..., 2])/63; x, y = p[..., 0]/w, np.abs(p[..., 1])/w; flat = (np.abs(m[:, 1])/halfw(m[:, 2])*63 < 59)[:, None]
+        way = w*np.where(flat, np.interp(y, OUT, ROUND), np.interp(x, BACK, ROUND) + np.maximum(x - BACK[-1], 0))
+        front = np.stack([(HS - np.sign(p[..., 1])*way)/(2*HS), (p[..., 2]-Z0)/(Z1-Z0)], 2)
+        front[(n[:, 0]*(m[:, 0]-40) + n[:, 1]*m[:, 1] <= 0) | (np.abs(n[:, 2]) > .8)] = -5
+        uv[cab] = front[cab]; me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where)
+        o, v = load(os.path.join(tmp, "glass.stl")); p, n, m = faces(o, v); uv, far = side_uv(p, n, m); me = o.data; me.materials.clear()
+        for k in (-1, 1): me.materials.append(glazing(f"glass{tag}{k}", f"glass_{tag}{k:+d}"))
+        me.polygons.foreach_set("material_index", far.astype(np.int32)); me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where)
+    def under(odd, **where):                     # the chassis is printed turned over
+        part(os.path.join(STL, f"chassis_{'odd_lav' if odd else 'even'}.stl"), GREY, lambda v: straight(v)*(1, -1, -1) + (0, 0, s(48)), **where)
+    def truck(t=0, **where):
+        part(os.path.join(STL, "truck.stl"), DARK, lambda v: v*(1, -1, -1) + (s(t), 0, 9.6), **where)
+        for k in (-1, 1): part(os.path.join(tmp, "wheelset.stl"), STEEL, lambda v: v + (s(t + k*51), 0, 4.8), **where)
+    def trucks(**where): truck(148.7, **where); truck(862.7, **where)
+    def inside(odd, apart=0, **where):           # apart: gap between the halves
+        part(os.path.join(STL, "interior_front.stl"), SEAT, lambda v: v + (-apart/2, 0, s(48)), **where)
+        part(os.path.join(STL, f"interior_rear_{'odd_lav' if odd else 'even'}.stl"), SEAT, lambda v: v + (HALF + apart/2, 0, s(48)), **where)
+    o, v = load(os.path.join(STL, "interior_front.stl")); HALF = v[:, 0].max(); bpy.data.objects.remove(o)
+    def car(kind, num, **where): shell(kind, num, **where); under(num % 2, **where); trucks(**where); inside(num % 2, **where)
+    def box(mat, a, b):
+        bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object
+        o.scale = [U*(q-p) for p, q in zip(a, b)]; o.location = [U*(p+q)/2 for p, q in zip(a, b)]; o.data.materials.append(mat)
+    rail, tie = material("rail", (.35, .32, .30), .35, .7), material("tie", (.10, .075, .055), .8)
+    def track(x0, x1, y=0):
+        for k in (-1, 1): box(rail, (x0, y+k*8.65-.4, -2), (x1, y+k*8.65+.4, 0)); box(rail, (x0, y+k*8.65-.9, -2.2), (x1, y+k*8.65+.9, -1.9))
+        for i in range(int((x1-x0)/6.5)): box(tie, (x0+6.5*i+2, y-15, -4), (x0+6.5*i+4.8, y+15, -2.2))
+    def floor(z):
+        bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 0, U*z)); bpy.context.object.data.materials.append(material("floor", (.86, .87, .88), .7))
+
+    def shoot(name, eye, aim, lens, w, h, sun=(-.45, -.75, .75)):
+        sc = bpy.context.scene; cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
+        cam.location = [U*v for v in eye]; cam.rotation_euler = (Vector(aim)-Vector(eye)).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = lens; cam.data.clip_end = 2000
+        for d, power, size in ((sun, 1, 14), ((sun[0]*.3, -sun[1], sun[2]*1.5), .35, 25)):       # key and fill
+            l = bpy.data.lights.new("key", "AREA"); l.size = size; o = bpy.data.objects.new("key", l); sc.collection.objects.link(o)
+            v = Vector(d).normalized()*32; o.location = Vector(aim)*U + v; o.rotation_euler = v.to_track_quat("Z", "Y").to_euler(); l.energy = 11000*power
+        wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; bg = wd.node_tree.nodes["Background"]; bg.inputs[0].default_value = (.93, .96, 1, 1); bg.inputs[1].default_value = .5
+        sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; pr = bpy.context.preferences.addons["cycles"].preferences
+        for t in () if cpu else ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+            try: pr.compute_device_type = t; pr.get_devices()
+            except Exception: continue
+            if any(d.type == t for d in pr.devices):
+                for d in pr.devices: d.use = d.type == t
+                sc.cycles.device = "GPU"; break
+        sc.cycles.samples = 48 if draft else 160; sc.cycles.use_denoising = True; sc.cycles.denoising_use_gpu = not cpu; sc.cycles.transparent_max_bounces = 24
+        sc.view_settings.view_transform = "Standard"; sc.view_settings.exposure = -.45        # keeps the decal colors true
+        sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.resolution_percentage = 50 if draft else 100
+        sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
+        sc.render.filepath = os.path.join(os.environ.get("DRAFTS", os.getcwd()) if draft else HERE, name + ".jpg"); bpy.ops.render.render(write_still=True)
+
+    for name in names:
+        bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete()
+        if name == "train":                      # a married pair, blind end to blind end
+            car("lirr", 9773); car("lirr", 9774, at=(2*s(L + 8.7) + 1, 0, 0), turned=True); track(-150, 800); floor(-4)
+            shoot(name, (-165, -265, 88), (118, 0, 9), 48, 2000, 860)
+        elif name == "front":
+            car("lirr", 9773); track(-150, 450); floor(-4); shoot(name, (-122, -62, 58), (8, -1, 16), 70, 1400, 1100)
+        elif name == "liveries":                 # the four decal sets
+            for i, (kind, nums) in enumerate(SETS.items()): car(kind, nums[0], at=(0, 78 - 52*i, 0)); track(-240, 450, 78 - 52*i)
+            floor(-4); shoot(name, (-262, -152, 92), (18, -9, 11), 56, 2000, 860)
+        elif name == "exploded":
+            trucks(); under(True, at=(0, 0, 24)); inside(True, 8, at=(0, 0, 54)); shell("lirr", 9773, at=(0, 0, 94)); floor(-.72)
+            shoot(name, (-50, -530, 205), (146, 0, 62), 58, 1800, 1200)
+        elif name == "interior":                 # even car behind, odd car in front
+            inside(False, at=(0, 24, 0)); inside(True, at=(0, -24, 0)); floor(s(48)-.8); shoot(name, (60, -285, 330), (146, 0, 14), 48, 2000, 900)
+        elif name == "truck":                    # and a wheelset that screws together, taken apart
+            truck(at=(-6, 4, 0)); floor(-.72)
+            for f, mat in (("rod", DARK), ("disks", STEEL), ("screws", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(31, 0, 4.8))
+            shoot(name, (-66, -104, 66), (7, 0, 3), 66, 1400, 900)
+
+if __name__ == "__main__":
+    if "bpy" in sys.modules or "--" in sys.argv:
+        a = sys.argv[sys.argv.index("--")+1:]; render(a[0], a[1] == "draft", a[2] == "cpu", a[3:])
+    else: main()

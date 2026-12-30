@@ -1,6 +1,6 @@
 # Long Island Rail Road M3, HO scale (1:87.1)
 
-![M3](docs/m3.png)
+![A married pair of LIRR M3s, 9773 and 9774, with paint and decals](docs/train.jpg)
 
 `m3.scad` is the parametric source. A married pair is two cars, coupled blind end to blind end, and they share everything but two parts:
 
@@ -32,6 +32,10 @@ the wheels were too loose. Both are tighter now, but the new versions have not b
 Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), 8 more for `wheels_hollow`
 (self-tapping), glue for the interior and for the solid `wheels`, body-mount
 knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
+
+![Exploded view of the odd car: shell, the two halves of the interior, chassis and trucks](docs/exploded.jpg)
+
+The pictures are computer renderings of the STLs, painted, with the decals on and clear sheet in the windows. Couplers are not shown.
 
 ## Printing
 Estimates from slicing these files in Bambu Studio 2.9.2, X1C 0.4 mm profiles, Bambu PLA Basic, textured plate.
@@ -72,6 +76,8 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 6. Couplers go on the flat pads at each end.
 
 ## Interior
+![Interior trays: even car behind, odd car with the lavatory in front, cabs at the left](docs/interior.jpg)
+
 ![Cut through the shell with the odd car's interior, and the rear end of that interior](docs/interior.png)
 
 - **Restrooms:** odd-numbered cars have one, even cars do not. In odd cars the bench for three behind the second door is on the left, across from the lavatory.
@@ -92,7 +98,7 @@ Trucks, steps, resistor grids, motor blower, motor air duct and the low box at t
 `python3 docs/chassis_labels.py` redraws it from the STLs; it needs numpy and pycairo.
 
 ## Wheels
-![Truck and wheelset](docs/truck.png)
+![Truck with its wheels, and a wheelset that screws together, taken apart](docs/truck.jpg)
 
 The real M3 truck has its bearings inside the wheels, so unlike the R46's these trucks have no outside sideframes and no pinpoint cups.
 The axle turns in the truck between the wheels. That is the only difference between the two trucks: how thick an axle they take.
@@ -136,6 +142,8 @@ before December 30, 2026: the old recesses were 1.5 mm deep and the old axles 17
 The trucks turn 12 degrees each way without touching anything. A 24 in curve needs about 10.
 
 ## Decals and paint
+![The four decal sets: LIRR, LIRR about 2001, Metro-North, Metro-North about 2001](docs/liveries.jpg)
+
 `decals/M3_decals_9773-9774.pdf` has everything for one pair, with spares, at full size. Print it at 100%; the rulers must measure 100 mm.
 
 | Page | Print on | What is on it |
@@ -147,6 +155,8 @@ The trucks turn 12 degrees each way without touching anything. A 24 in curve nee
 
 For another pair: `python3 decals/decals.py 9945` (either car's number; needs pycairo). Home printers cannot print white, hence the two films.
 The black panel round the engineer's window and the black storm door are paint, not decals: the raised frames leave too narrow a strip.
+
+![Cab front with the yellow band, number and logo](docs/front.jpg)
 
 **Metro-North:** `decals/M3A_decals_8022-8023.pdf` dresses the same model as a pair of M3As, laid out the same way: chevrons and logo panel for the front, the blue
 side band with the number, side logos and signs. For another pair: `python3 decals/decals_mnr.py 8120`. The blue round the front windows is paint; page 2 has a
@@ -173,6 +183,9 @@ It needs openscad, numpy and scipy. It checks:
 - **Wheels:** tread and flange the same as the R46's, if `../r46` is there.
 - **Interior halves:** together they are exactly the whole tray, in the even and in the odd car.
 - **Controls:** eight cases that must collide, to show that the checks can fail.
+
+`python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals, except the cut through the shell. It needs Blender, OpenSCAD and pycairo,
+and renders on the CPU unless you add `--gpu`.
 
 How smooth the curves are is set by `facet_deg` (degrees from one facet to the next) and `$fn`.
 
