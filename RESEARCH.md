@@ -245,8 +245,8 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 | Raised trim | 0.45 wide, 0.35 mm high |
 | Chassis clearance | 0.25 mm per side |
 | Interior partitions | 0.85 mm, two lines of a 0.4 nozzle |
-| Bearings | bore .3 mm over the axle, mouth .23 mm under it |
-| Printed wheelsets, glued | 3.6 mm axle, 1.5 mm into each wheel, .25 mm wider recess, 14.4 mm between wheels |
+| Bearings | bore .3 mm over the axle, which turns well in print. Mouth .32 mm under it for .25 mm of height; it was a sharp edge .23 under, and axles fell out. `truck_metal`: still that, not printed yet |
+| Printed wheelsets, glued | 3.6 mm axle, 2.1 mm into each wheel, 14.4 mm between wheels. Recess .12 mm wider than the axle along three lines, .32 between them. It was round, .25 wider and 1.5 deep, which left a little play in print |
 | Printed wheelsets, screwed | from the R46: 3.6 mm axle with 2.0 mm bore, 1.8 mm hole in the wheel, M2 x 6. Head (5 x 1.7) seated .7 mm below the wheel face; about 4 mm of thread in the axle. Clear to 13 degrees of swing; on the R46's 1 mm hub it touches the brackets somewhere between 8 and 10 |
 | Bought wheelsets | 33" HO, code 110, 3/32" or 2.0 mm shaft, axle up to 1.018" |
 
@@ -256,7 +256,7 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
   so there are three halves, not four.
 - Checked in software: closed meshes; no contact between shell, interior, chassis and trucks (at 0 and 12 degrees either way), or between trucks and axles; chassis and
   interior passing into the shell at 2 and 15 heights. This is the R46's list of checks, without those for its split and paper parts.
-- Not checked: a real print, the snap fit, coupler height, coupled pairs on curves.
+- Not checked: a real print of anything but the truck and the glue-up wheels, the grip of the new clips and recesses, coupler height, coupled pairs on curves.
 
 ## Wheelsets
 - NorthWest Short Line's catalog [7] is the only maker's list found with shaft sizes: 33"/110 wheelsets come with 3/32" or 2.0 mm shafts, and with

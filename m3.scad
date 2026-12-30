@@ -23,7 +23,8 @@ plate_angle = -45;   // the long parts lie diagonally on a 256 mm bed, clear of 
 /* [Hardware] */
 wheel_d     = 9.6;   // 33 in HO wheel tread, as on the R46; the real ones are 32 in
 journal_d   = 3.6;   // what turns in the truck: 3.6 = the printed axle, and the spacer tube of the R46's wheels
-axle_fit    = 0.25;  // how much wider than the axle the recess in the back of a wheel is: room for glue
+clip_grip   = 0.32;  // truck: how much narrower than the axle the mouth of its bearings is. More holds the axle tighter; over .4 the clips may break
+axle_fit    = 0.12;  // how much wider than the axle the recess in the back of a wheel is, where it grips. Holes print small, so this is a push fit
 rod_d       = 1.75;  // filament axle of the R46's wheels
 wheel_hole  = 1.8;   // wheels_hollow: hole through each wheel, as on the R46. The screw cuts into it
 axle_bore   = 2.0;   // wheels_hollow: bore of the axle, as on the R46. It prints narrower, so an M2 self-tapping screw grips
@@ -630,9 +631,10 @@ module brake() {
   translate([5.7,0,0]) rotate([90,0,90]) linear_extrude(2.5) polygon([[tr_y-1,z_piv-.2],[tr_y,z_piv-.2],[8.5,7.35],[8.5,6.3],[7.9,5.8],[tr_y-1,5.8]]);
   translate([8.1,0,0]) rotate([90,0,90]) linear_extrude(.7) polygon([[7.3,8.35],[8.4,7.25],[8.4,6.5],[7.3,6.5]]);           // shoe, .4 or more clear of the wheel
 }
-// jd: diameter of what turns in it. The mouth is .23 mm narrower than that, so the axle snaps past it
-module truck(jd=journal_d) {
-  za = wheel_d/2;  xa = s(wheelb)/2;  r = jd/2+.15;  m = jd/2-.115;  st = 2.2;  rl = .7;       // st: sideframe thickness, rl: relief on it
+// jd: diameter of what turns in it. grip: how much narrower than that the mouth is, so the axle snaps past it. land: height of the narrowest
+// part, two or three layers so that it prints at full width; 0 = a sharp edge
+module truck(jd=journal_d, grip=clip_grip, land=.25) {
+  za = wheel_d/2;  xa = s(wheelb)/2;  r = jd/2+.15;  m = (jd-grip)/2;  fl = land > 0 ? sqrt(r*r-m*m)+land : r*.5;  st = 2.2;  rl = .7;       // st: sideframe thickness, rl: relief on it
   difference() {
     union() {
       for (k=[-1,1]) side(k) {
@@ -640,7 +642,7 @@ module truck(jd=journal_d) {
           frame_2d(xa);
           for (i=[-1,1]) translate([i*xa,0]) {                                         // bearing, with a snap-in mouth
             translate([0,za]) circle(r=r);
-            polygon([[-m,za],[-m,za-r*.5],[-r*1.12,2.8],[r*1.12,2.8],[m,za-r*.5],[m,za]]);
+            polygon([[-m,za],[-m,za-fl],[-r*1.12,2.8],[r*1.12,2.8],[m,za-fl],[m,za]]);
           }
         }
         translate([0,tr_y-rl,0]) rotate([90,0,0]) linear_extrude(st-rl) mx() polygon([[-.1,2.8],[9.9,2.8],[10.4,4.2],[10.5,7.4],[7.5,7.4],[6.5,6.6],[-.1,6.6]]);  // recessed behind the springs
@@ -680,7 +682,8 @@ module tread($fn=128) {
   cylinder(d=wheel_d, h=2.6);
 }
 wheel_gap = 14.4;                                            // between the backs of the wheels
-socket    = 1.5;                                             // depth of the recess in the back of each wheel
+socket    = 2.1;                                             // depth of the recess in the back of each wheel: leaves .5 behind it
+lobe      = .1;                                              // the recess grips the axle along three lines, and is this much wider between them: room for glue and air
 // Dished plate, hub, and the end of the axle standing out of it. solid: without the recess, as when glued up
 module wheel(solid=false) difference() {
   union() {
@@ -691,8 +694,8 @@ module wheel(solid=false) difference() {
     cylinder(d=2.4, h=2.9);
   }
   if (!solid) {
-    translate([0,0,-1]) cylinder(d=journal_d+axle_fit, h=1+socket);
-    translate([0,0,-e]) cylinder(d1=journal_d+axle_fit+.7, d2=journal_d+axle_fit, h=.35);       // against the squashed first layer
+    translate([0,0,-1]) linear_extrude(1+socket) polygon([for (a=[0:3:357]) ((journal_d+axle_fit)/2 + lobe*(1-cos(3*a))/2)*[cos(a),sin(a)]]);
+    translate([0,0,-e]) cylinder(d1=journal_d+.95, d2=journal_d+.25, h=.35);       // against the squashed first layer
   }
 }
 // Axle: both ends go into the recesses, down to the bottom, which sets the gauge. The dimples hold glue and clear a sagging recess
@@ -805,7 +808,7 @@ else if (part=="save_chassis_even")  render() chassis();
 else if (part=="save_chassis_odd_lav") render() chassis(true);
 else if (part=="save_interior_even") render() interior();
 else if (part=="save_interior_odd_lav") render() interior(true);
-else if (part=="truck_metal")  rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d);     // for bought wheelsets, straight on their axles
+else if (part=="truck_metal")  rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d, .23, 0);     // for bought wheelsets, straight on their axles
 else if (part=="wheels_metal") wheels_metal();                                               // sleeves for bought wheelsets in the regular truck
 // interference checks: each should come out empty
 else if (part=="check_chassis")  intersection() { the_shell(); translate([0,0,-.02]) the_chassis(); }

@@ -9,7 +9,8 @@
 | Inside, rear half | `interior_rear_even`: 118 seats in all | `interior_rear_odd_lav`: restroom, 114 seats in all |
 | Under the floor | `chassis_even` | `chassis_odd_lav` |
 
-Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-printed yet.**
+Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. Test-printed so far: the truck and the glue-up wheels. The axle clips and the fit of the axles in
+the wheels were too loose. Both are tighter now, but the new versions have not been printed yet.
 
 "The R46" below is an earlier HO model of the New York subway car by the same author. It is not needed to build this one.
 
@@ -56,7 +57,8 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 - **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, as on the real car, so it starts in mid-air.
   Supports also go under the four screw blocks in the doorways: scrape those flat, the chassis seats there. The luggage racks need none.
   With "Support critical regions only" it takes 6.0 h, but the rounded sides of the ceiling get less support.
-- Print one truck and one set of wheels first, to see whether the axles snap in and turn.
+- Print one truck and one set of wheels first, to see whether the axles snap in and turn. If they fall out, raise `clip_grip` in `m3.scad` by .04 at a time;
+  if they are hard to push in, lower it. It does not change how freely they turn.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
 ## Putting it together
@@ -116,10 +118,11 @@ Stop as soon as the screw is snug. Check that the wheels run true, then snap the
   with screws fits here too, but turns only 8 degrees each way, not 12.
 - To adjust: `wheel_hole`, `axle_bore`, and `hub_out` for the depth of the head (`hub_out=1` is the R46's hub).
 
-**Printed, glued (`wheels`).** Each wheel has a recess in its back, 1.5 mm deep, and each axle is a solid 3.6 mm rod, 17.4 mm long. Trim the brim off the axles. Put
+**Printed, glued (`wheels`).** Each wheel has a recess in its back, 2.1 mm deep, and each axle is a solid 3.6 mm rod, 18.6 mm long. Trim the brim off the axles. Put
 a drop of glue in a recess, push the axle in until it stops, and do the other wheel. The bottoms of the recesses set the gauge: 14.4 mm between the
-backs of the wheels. Check that, or use an NMRA gauge, and see that the wheels run true before the glue sets. Then snap the wheelset into the truck. The recess is
-.25 mm wider than the axle; if yours is tight or loose, change `axle_fit`. Tread and flange are exactly the R46's, and the R46's own
+backs of the wheels. Check that, or use an NMRA gauge, and see that the wheels run true before the glue sets. Then snap the wheelset into the truck. The recess
+grips the axle along three lines, tight enough to hold without glue; if yours is too tight or loose, change `axle_fit`. Do not mix these with wheels or axles printed
+before December 30, 2026: the old recesses were 1.5 mm deep and the old axles 17.4 mm long, so the gauge would be wrong. Tread and flange are exactly the R46's, and the R46's own
 `wheels.stl` on filament axles fits these trucks as well.
 
 **Bought.** Get 4 metal HO 33 in wheelsets per car, RP-25 code 110. Measure the shaft between the wheels first: few makers publish it.
