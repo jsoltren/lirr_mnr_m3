@@ -205,7 +205,9 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 | Bought wheelsets | 33" HO, code 110, 3/32" or 2.0 mm shaft, axle up to 1.018" |
 
 - `wheels.stl` has the R46's tread and flange with rounder circles: every corner of that part of the R46's mesh lies on it. The dished face, hub and axle end follow the DOT drawing.
-- Screw blocks are in the doorways, where nothing stands over them. That is why the interior is a single piece, without the R46's loose corners.
+- Screw blocks are in the doorways, where nothing stands over them. That is why the interior has no loose corners like the R46's.
+- The interior is printed in two halves, cut at 503" between the back-to-back benches, where only the floor crosses. Ahead of the second door the two interiors are the same,
+  so there are three halves, not four.
 - Checked in software: closed meshes; no contact between shell, interior, chassis and trucks (at 0 and 12 degrees either way), or between trucks and axles; chassis and
   interior passing into the shell at 2 and 15 heights. This is the R46's list of checks, without those for its split and paper parts.
 - Not checked: a real print, the snap fit, coupler height, coupled pairs on curves.

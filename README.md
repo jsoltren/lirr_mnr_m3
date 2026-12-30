@@ -6,7 +6,7 @@
 
 | | Even-numbered car | Odd-numbered car |
 |---|---|---|
-| Inside | `interior`: 118 seats | `interior_lav`: restroom, 114 seats |
+| Inside, rear half | `interior_rear`: 118 seats in all | `interior_lav_rear`: restroom, 114 seats in all |
 | Under the floor | `chassis` | `chassis_odd` |
 
 Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-printed yet.**
@@ -14,8 +14,9 @@ Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-pri
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
 | `shell` | 1 | body with its ceiling and luggage racks built in, open windows | 296 long; 230 x 230 on the bed |
-| `interior` | 1 | even cars: one drop-in tray with 118 seats, partitions, both cabs | 222 x 222 on the bed |
-| `interior_lav` | 1 | odd cars, instead of `interior`: lavatory in the right rear corner, 114 seats | 222 x 222 on the bed |
+| `interior_front` | 1 | front half of the interior, the same in every car: seats, partitions, both cabs | 144 x 29 |
+| `interior_rear` | 1 | even cars: rear half of the interior | 144 x 29 |
+| `interior_lav_rear` | 1 | odd cars, instead of `interior_rear`: lavatory in the right rear corner | 144 x 29 |
 | `chassis` | 1 | even cars: floor, underfloor equipment, pilot, bolster ends | 224 x 224 on the bed |
 | `chassis_odd` | 1 | odd cars, instead of `chassis`: other equipment in the middle | 224 x 224 on the bed |
 | `truck` | 2 | GSI G70 truck: frame, equalizer beams, springs, brakes, motors in one piece | 37 x 17 |
@@ -24,18 +25,23 @@ Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-pri
 | `wheels_metal` | 2 | instead of `wheels`: not wheels, but sleeves to put bought wheelsets in the regular `truck` | |
 | `assembled` | - | the whole even car fused into one solid, to look at and share | 296 long |
 
-Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), glue for the wheels, body-mount
+Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), glue for the wheels and the interior, body-mount
 knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
 ## Printing
 Estimates from slicing these files in Bambu Studio 2.9.2, X1C 0.4 mm profiles, Bambu PLA Basic, textured plate.
 Print every part the way its STL lies. The long ones lie diagonally on purpose: do not let auto-arrange turn them.
 
+**Recommended with a Garolite (G10) build plate:**
+- Bed at 65 C for PLA, with a 10 minute warm-up before the print starts.
+- A 5 mm brim on all the big pieces: "Outer brim only" for the chassis and interior halves, "Outer and inner brim" for the shell.
+  With it the shell and the chassis still fit the 256 mm bed, with at least 7 mm to spare.
+
 | Part | Profile | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell` | 0.12mm Fine, 3 walls, Arachne | Tree (auto), on build plate only | 6.7 h | 81 g |
-| `interior` or `interior_lav` | 0.12mm Fine, Arachne | none | 3.2 h | 34 g |
-| `chassis` or `chassis_odd` | 0.16mm Optimal | none | 1.3 h | 33 g |
+| `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
+| `interior_front`, `interior_rear` or `interior_lav_rear`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
+| `chassis` or `chassis_odd` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
 | `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
 | `truck_metal`, each | 0.12mm Fine | none | 19 min | 2.2 g |
@@ -51,7 +57,8 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 ## Putting it together
 1. **Wheels.** Glue up the printed wheelsets, or choose bought ones: see "Wheels". Let the glue set.
 2. **Trucks.** Press each wheelset into the truck from below: the axle snaps into the bearings and turns there.
-3. Set the interior on the chassis. The cab goes at the end with the pilot.
+3. Glue the two halves of the interior onto the chassis. The cab goes at the end with the pilot. Trim the brim off the cut edges first: they meet in the
+   middle, between the two benches that stand back to back. Keep glue out of the screw holes.
 4. Lower the shell over both. Screw it on from below through the four holes near the doors, M2 x 6.
 5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
    Do not use longer screws: in the shell they hit the end of the hole, and in the trucks they come up through the floor.
@@ -62,8 +69,8 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 - **Restrooms:** odd-numbered cars have one, even cars do not. In odd cars the bench for three behind the second door is on the left, across from the lavatory.
 - **Wheelchair space:** a photo of one LIRR car shows no seats in front of the second door on the right side. It is probably the even cars: both even cars
-  in the photos have a wheelchair sign outside at that door, and neither odd one does. Still an option, not in `interior.stl`:
-  `openscad -o interior.stl -D 'part="interior"' -D chair_space=true m3.scad`
+  in the photos have a wheelchair sign outside at that door, and neither odd one does. Still an option, not in `interior_rear.stl`:
+  `openscad -o interior_rear.stl -D 'part="interior_rear"' -D chair_space=true m3.scad`
 - The ceiling follows photos: a flat panel with lights across it between round coves, lower at the doors, ribbed grilles, luggage racks.
 
 ## Chassis
@@ -140,7 +147,8 @@ It needs openscad, numpy and scipy. It checks:
   with printed, R46 and bought wheels. Axles turn freely in the trucks, with every kind of wheel, and fit the recesses in the wheels.
   Screws with 5 mm heads reach their seats, with room for the screwdriver.
 - **Wheels:** tread and flange the same as the R46's, if `../r46` is there.
-- **Controls:** six cases that must collide, to show that the checks can fail.
+- **Interior halves:** together they are exactly the whole tray, in the even and in the odd car.
+- **Controls:** seven cases that must collide, to show that the checks can fail.
 
 How smooth the curves are is set by `facet_deg` (degrees from one facet to the next) and `$fn`.
 

@@ -10,7 +10,7 @@
 // blind end, and under the floor some of the equipment differs: interior and chassis are the even car, interior_lav and chassis_odd the odd one.
 
 /* [What to render] */
-part = "assembly"; // [assembly, assembled, shell, interior, interior_lav, chassis, chassis_odd, truck, wheels, truck_metal, wheels_metal]
+part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear, interior_lav_rear, interior, interior_lav, chassis, chassis_odd, truck, wheels, truck_metal, wheels_metal]
 
 /* [Printing] */
 scale_ratio = 87.1;
@@ -598,6 +598,15 @@ module interior(lav=false) difference() {
   for (t=trucks) translate([s(t),0,zf-1]) cylinder(d=2.6, h=2.6);                                              // truck screws
 }
 
+// The tray is printed in two halves, cut square across between the two benches that stand back to back in the middle of the car.
+// Only the floor crosses there. The front half is the same in even and odd cars.
+x_half   = (mid[5][0] + mid[6][0])/2;
+half_gap = 0;                                                // for a control in the checks
+module half(front) intersection() {
+  children();
+  translate([front ? -10 : s(x_half)+half_gap,-50,0]) cube([front ? s(x_half)+10 : 300,100,100]);
+}
+
 // ================= Truck =================
 // General Steel GSI G70, after the exploded view in DOT/FRA/ORD-96/01, page A1-30. One cast frame: it arches up over the axles, dips under
 // the bolster, and has a cross member at each end. Equalizer beams hang below it on four pairs of coil springs. The bearings are inside the
@@ -756,6 +765,9 @@ module diag() rotate(plate_angle) translate([-s(Lb)/2,0,0]) children();
 if (part=="assembly")        assembly();
 else if (part=="assembled")  assembled();
 else if (part=="shell")      diag() translate([0,0,-s(z_sill)]) the_shell();
+else if (part=="interior_front")    translate([0,0,-zf]) half(true) the_interior(false);     // both cars
+else if (part=="interior_rear")     translate([-s(x_half),0,-zf]) half(false) the_interior(false);
+else if (part=="interior_lav_rear") translate([-s(x_half),0,-zf]) half(false) the_interior(true);
 else if (part=="interior")   diag() translate([0,0,-zf]) the_interior();
 else if (part=="interior_lav") diag() translate([0,0,-zf]) the_interior(true);
 else if (part=="chassis")    diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis();        // turned over: flat floor on the bed
@@ -773,6 +785,10 @@ else if (part=="wheels_metal") wheels_metal();                                  
 else if (part=="check_chassis")  intersection() { the_shell(); translate([0,0,-.02]) the_chassis(); }
 else if (part=="check_insert")   intersection() { the_shell(); for (z=[1,3]) translate([0,0,-z]) the_chassis(); }
 else if (part=="check_interior") intersection() { union() { the_shell(); the_chassis(); } translate([0,0,.02]) the_interior(); }
+else if (part=="check_halves")   {                           // the halves make up the whole tray, no more and no less, with the even car's front in both
+  difference() { the_interior(); half(true) the_interior(false); half(false) the_interior(); }
+  difference() { half(true) the_interior(false); the_interior(); }
+}
 else if (part=="check_lower")    for (z=lower) intersection() { the_shell(); translate([0,0,-z]) the_interior(); }   // tray on its way up into the shell
 else if (part=="check_swing")    for (a=swing) intersection() { union() { translate([0,0,.02]) the_chassis(); the_shell(); } trucks_on(a) running(); }
 else if (part=="check_axles")    intersection() {
