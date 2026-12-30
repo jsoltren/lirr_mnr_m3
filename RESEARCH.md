@@ -53,7 +53,7 @@ Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft
 
 ## What makes it an M3
 - **Air intake louver** in place of one pane of the middle window group, for the traction motors [2] [5]. It is the front pane on the
-  left side (9946, 8023) and the rear pane on the right side (9945, 9818). No photo shows both sides of one car.
+  left side (9946, 9773, 8023) and the rear pane on the right side (9945, 9818). No photo shows both sides of one car.
 - **Sliding cab side window** on outside tracks, three marker lights behind it, and no covered-over destination sign [2].
 - **Locker for the safety chains:** a thin upright door in the face [2].
 - **Yellow lips** on the sills of the side doors [2]. For painting.
@@ -75,18 +75,34 @@ Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft
   three is on the left ahead of the first door and on the right behind it. Photos [b] [c] [6] show the same pattern.
 - **Count:** 118 in the model. The published figure is 120 [1]. A forum post says the motor air ducts cost the M3 three seats [5]; the
   model loses two, one at each duct.
-- **Odd ("B") cars** have the lavatory, air compressor and speed control; even ("A") cars the batteries and inverter [2]. In photo [d], 9807, the
-  lavatory is beside the blind end door.
+- **Two interiors:** odd ("B") cars have the lavatory, air compressor and speed control; even ("A") cars the batteries and inverter [2].
+- **Lavatory (d, M):** the brochure's B car [4] gives place and size: 932-984" from the cab, side wall 20" from the center, folding door, counter, toilet, a
+  locker behind it, and three rows of seats for two in front. It is on the left there, but on the right in 9807 [d] and M1 9547 [g], seen toward the blind end with the numbers readable.
+  So the LIRR's B car is the brochure's, mirrored. That fits 9837 [6], an odd car whose bench for three is on the left at the front. Then the front and middle are
+  the same as in even cars, and only the rear differs. Seats: 114 (118 less 4). The sinks were removed later and the water shut off [2]; the model has the counter.
+- **Wheelchair space:** the 2012 LIRR photo [2] shows a wheelchair sign on the partition at the second door, right side, and no seats behind it. Car number not known. Optional in the model.
+- Not found: any other kind of interior. Metro-North refreshed some M3As in 2006/07; the LIRR's kept wood grain and red and blue seats [1].
 - **Seat backs:** the aisle seat of a bench for three has a lower back with a grab rail [c] [6].
 - **Ducts:** tapered housings against the wall, one per side, behind the louvers [c].
 - **Cab:** engineer on the right, desk with controller, reverser and display, door control panel by the side window, from photos of an M3 desk
   [2] and an M1 cab [e]. Cab size is from the floor plan. The other side is simplified (G).
-- **Ceiling:** flat strip between sloped coves, lower and flat over the doorways [6]. Heights are estimates (G). It fills up to the roof so
-  that the shell prints without supports there.
+- **Ceiling (M):** measured by perspective in the photo of M1 9547 [g], where the window height and wall width give the scale, and compared with 9807 [d], 9837 [6] and the
+  M3A photos [c]. Expect errors of 2 to 3".
+
+| Item | Used |
+|---|---|
+| Panel down the middle | 138" ATR, 60" wide, edges slanting up over 4" |
+| Coves | top 141", radius 17", down to the racks |
+| Lower ceiling at the doors | 130.5" ATR, 64" to each side of the door center, which is where the door pockets end |
+| Lights in the panel | 54 x 5", across the car, 33.7" apart like the seats: 11 between the doors (counted 10 or 11 in [c]) |
+| At the doors | two square panels in the middle, grilles beside them, lights at the doors and over the seats behind them |
+| At the blind end | two short lights with a grille between |
+| Luggage racks | wall at 115", edge at 120" and 16" out, cross slats; steeper and shorter in the model |
+
+- Positions of the lights ahead of the first door are a guess (G). The space above the ceiling is solid in the model.
 - **Desk, as labelled in [2]:** master controller (power, coast and brake in one handle) on the right, reverser and key switch left of it, display with
   signal speeds in front, horn, acknowledgment lever, uncoupling switch and ammeter at the left, buzzer and brake pipe charge at the right. A tray for the timetable was added with
   PTC. The model has the controller, reverser and display.
-- **Lighting:** tubes across the ceiling, one row down the middle. Ribbed luggage racks over the windows. Neither is modelled.
 - **Colors, for painting:** LIRR cars have red and blue seats, wood-grain bulkheads, beige walls and ceiling, wallpaper with the state seal, tan ribbed floor in the doorways.
 
 ## Trucks (D)
@@ -115,22 +131,20 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 
 ## Underfloor (M)
 - **Inside bearings:** clear in the drawing, in the builder's photo of 9837 [2], in [f] and on preserved M1 9548. Wheel faces are fully exposed.
-- Positions come from the same projective fits as above, good to about 10":
-
-| Item | 9818, right | 9837, right | 8023, left | Used |
-|---|---|---|---|---|
-| V bracket feet | 85-115 | 86-115 | 100-125 | 88-123 |
-| Bolster end | 128-153 | 131-146 | 144-165 | 134-158 |
-| Step | 202-225 | 203-225 | 214-237 | 205-226 |
-| Resistor grids | 249-358 | 230-364 | 268-378 | 255-362 right, 257-367 left |
-| Gray cabinet, right | 422-494 | 432-482 | | 427-490 |
-| Mesh box | 497-534 | | 577-614 | 494-534 right, 574-611 left |
-| White box, right | 604-659 | 597-670 | | 602-662 |
-| Blower end, left | | | 454-475 | 445-467 |
-
-- 8023 reads about 11" too far back near the front, judging by its V bracket and step, and was corrected for that. It is a Metro-North car.
-- Grids behind mesh right behind the first door are certain. What most other boxes are is not known, nor how far in they reach (G).
-- 9837 (odd) has a large cabinet at 486-577" where 9818 (even) has the mesh box. The model follows 9818.
+- **Every part, with its position in each photo: `docs/chassis_labels.pdf`.** Positions were solved again on 2026-12-29 with a camera fit for each photo (position, direction, focal
+  length) that puts the equipment 10 to 20" behind the side of the car. The first version ignored that and had most boxes 5 to 25" too far forward.
+  Now the cars agree to about 5": the resistor grids, for one, start at 260-264" and end at 371-376" on the five measured that way.
+- **9945 and 9946 [i]**, a pair photographed from a platform on the same day, fill the two gaps: an even car from the left and a recent odd car from the right. The views are very oblique, so an
+  error of 1" in depth moves a part 5" lengthwise. The camera was solved in three dimensions with the focal length from the EXIF data (57 and 52 mm), then lined up on the resistor grids.
+- **Even, left:** 9946. White cabinet at 497-549" with a slotted door, hoses and a strap, where odd cars have valves, a post and a mesh box.
+- **Odd, left:** 9773 [h], broadside and in the sun. Cream air duct with a round pipe to the rear truck and a low mesh-fronted box under it.
+- **Low box, left rear:** the same on both. Its length and its height off the rail on 9946 match 9773 only if its face is about 38" from the center, so it hangs well in from the side, behind the duct.
+- **Even, right:** 9818. Gray cabinet at 441-512", mesh box at 515-553".
+- **Odd, right:** 9837 and 9861 [2] and 9945. Panel at about 440-490", then a long cabinet that ends at 593-594" on all three. 9945 has the box at 624-683" and the shallow box at 694-732"
+  like 9818; 9861 has lost the first, and 9837 and 9861 have open air equipment at about 680-800", perhaps the compressor. The model follows 9945 there.
+- **Blower:** right under the air intake louver, which supports both its name and the louver's place on the left side.
+- The brackets of the rear truck on 9773 measure within 1" of where the DOT report puts them.
+- What most boxes are is not known, nor how far in they reach (G).
 
 ## Model engineering
 | Item | Value |
@@ -160,8 +174,9 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 ## Open questions, most useful first
 1. A dimensioned M1 or M3 drawing. It would settle the skirt and the underfloor boxes. General Steel drawing 35765 would settle the truck.
 2. Whether both louvers are placed as modelled on every car: two photos of one car, one from each side.
-3. The M3's own floor plan, for the seats next to the ducts, and which side the bench for three is on in odd cars.
-4. The blind end, straight on.
+3. The M3's own floor plan, for the seats next to the ducts, and which cars have the wheelchair space.
+4. A broadside view of the left side of an even car, underfloor; and any photo of the underside.
+5. The blind end, straight on.
 
 ## Sources
 1. https://en.wikipedia.org/wiki/M1/M3_(railcar)
@@ -183,6 +198,9 @@ Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(
 - [d] `LIRR M3 Car Interior bathroom entrance.jpg`
 - [e] `M1 cab RMLI 240727.jpg`
 - [f] `LIRR M-1 Car No. 9548 - August 2023.jpg`
+- [g] `M1 interior RMLI 240727.jpg`, M1 9547
+- [h] `LIRR M3 Cars at Jamaica.jpg`, 9773
+- [i] `Long Island Rail Road car 9945, Port Washington, March 21, 2024.jpg` and the same for 9946
 
 nycsubway.org's robots.txt disallows `/perl/show` to automated tools, which is where its LIRR photos are. Five wiki pages and three thumbnails were
 fetched, with pauses. Its LIRR galleries are worth browsing by hand, starting at https://www.nycsubway.org/wiki/LIRR_Long_Island_Rail_Road.

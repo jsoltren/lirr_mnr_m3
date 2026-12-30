@@ -2,19 +2,27 @@
 
 ![M3](docs/m3.png)
 
-`m3.scad` is the parametric source. There is one kind of car: a married pair is two of these, coupled blind end to blind end.
+`m3.scad` is the parametric source. A married pair is two cars, coupled blind end to blind end, and they share everything but two parts:
+
+| | Even-numbered car | Odd-numbered car |
+|---|---|---|
+| Inside | `interior`: 118 seats | `interior_lav`: restroom, 114 seats |
+| Under the floor | `chassis` | `chassis_odd` |
+
 Made for a Bambu X1C with the 0.4 mm nozzle, in PLA. **Nothing has been test-printed yet.**
 
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
-| `shell` | 1 | body with its ceiling built in, open windows | 296 long; 230 x 230 on the bed |
-| `interior` | 1 | one drop-in tray: 118 seats, partitions, both cabs | 222 x 222 on the bed |
-| `chassis` | 1 | floor, underfloor equipment, pilot, bolster ends | 224 x 224 on the bed |
+| `shell` | 1 | body with its ceiling and luggage racks built in, open windows | 296 long; 230 x 230 on the bed |
+| `interior` | 1 | even cars: one drop-in tray with 118 seats, partitions, both cabs | 222 x 222 on the bed |
+| `interior_lav` | 1 | odd cars, instead of `interior`: lavatory in the right rear corner, 114 seats | 222 x 222 on the bed |
+| `chassis` | 1 | even cars: floor, underfloor equipment, pilot, bolster ends | 224 x 224 on the bed |
+| `chassis_odd` | 1 | odd cars, instead of `chassis`: other equipment in the middle | 224 x 224 on the bed |
 | `truck` | 2 | GSI G70 truck: frame, equalizer beams, springs, brakes, motors in one piece | 37 x 17 |
 | `wheels` | 2 | 4 wheels and 2 axles, to glue up into 2 wheelsets | |
 | `truck_metal` | 2 | instead of `truck`: the same truck with smaller bearings, for bought metal wheelsets | 37 x 17 |
 | `wheels_metal` | 2 | instead of `wheels`: not wheels, but sleeves to put bought wheelsets in the regular `truck` | |
-| `assembled` | - | the whole car fused into one solid, to look at and share | 296 long |
+| `assembled` | - | the whole even car fused into one solid, to look at and share | 296 long |
 
 Also needed per car: 6 screws M2 x 6 with 5 mm pan heads (4 for the shell, 2 for the trucks), glue for the wheels, body-mount
 knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
@@ -25,17 +33,18 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell` | 0.12mm Fine, 3 walls, Arachne | Tree (auto), on build plate only, "Support critical regions only" | 3.1 h | 62 g |
-| `interior` | 0.12mm Fine, Arachne | none | 3.2 h | 34 g |
-| `chassis` | 0.16mm Optimal | none | 1.3 h | 33 g |
+| `shell` | 0.12mm Fine, 3 walls, Arachne | Tree (auto), on build plate only | 6.7 h | 81 g |
+| `interior` or `interior_lav` | 0.12mm Fine, Arachne | none | 3.2 h | 34 g |
+| `chassis` or `chassis_odd` | 0.16mm Optimal | none | 1.3 h | 33 g |
 | `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
 | `truck_metal`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne | none; add an outer brim | 13 min | 0.7 g |
-| `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.1 h | 150 g |
+| `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 10.8 h | 163 g |
 
-- The shell's only supports are under the four screw blocks in the doorways. Scrape those flat: the chassis seats there.
-- The ceiling is a bridge: 17 mm across along the car, 15 mm long at the doors and in the cab. Sag shows only from inside.
+- **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, as on the real car, so it starts in mid-air.
+  Supports also go under the four screw blocks in the doorways: scrape those flat, the chassis seats there. The luggage racks need none.
+  With "Support critical regions only" it takes 6.0 h, but the rounded sides of the ceiling get less support.
 - Print one truck and one set of wheels first, to see whether the axles snap in and turn.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
@@ -47,6 +56,25 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 5. Screw the trucks on, M2 x 6, just loose enough to turn. The round plate on the truck goes into the socket under the bolster.
    Do not use longer screws: in the shell they hit the end of the hole, and in the trucks they come up through the floor.
 6. Couplers go on the flat pads at each end.
+
+## Interior
+![Cut through the shell with the odd car's interior, and the rear end of that interior](docs/interior.png)
+
+- **Restrooms:** odd-numbered cars have one, even cars do not. In odd cars the bench for three behind the second door is on the left, across from the lavatory.
+- **Wheelchair space:** a photo of one LIRR car shows no seats in front of the second door on the right side. Which cars have that is not known, so it is
+  only an option, for either interior: `openscad -o interior_lav.stl -D 'part="interior_lav"' -D chair_space=true m3.scad`
+- The ceiling follows photos: a flat panel with lights across it between round coves, lower at the doors, ribbed grilles, luggage racks.
+
+## Chassis
+Trucks, steps, resistor grids, motor blower, motor air duct and the low box at the left rear are the same on both cars. Between the grids and the rear truck they differ:
+
+| | Even | Odd |
+|---|---|---|
+| Right side | gray cabinet with three latches, mesh box | panel with a lever, long cabinet with two doors, small box behind the rear step |
+| Left side | white cabinet with a slotted door | air valves, hanging post, mesh box |
+
+`docs/chassis_labels.pdf` names every part of both chassis and the truck, how sure that is, and where it was measured on each photographed car.
+`python3 docs/chassis_labels.py` redraws it from the STLs; it needs numpy and pycairo.
 
 ## Wheels
 ![Truck and wheelset](docs/truck.png)
@@ -84,13 +112,13 @@ The trucks turn 12 degrees each way without touching anything. A 24 in curve nee
 
 ## Rebuilding
 
-    python3 tools/build.py              # all STLs and all checks, 2 to 3 minutes
+    python3 tools/build.py              # all STLs and all checks, about 4 minutes
     python3 tools/build.py shell        # one part
 
 It needs openscad, numpy and scipy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives
   a second opinion if it is installed. Parts must fit the bed, and the assembled car must have the published size.
-- **Fit:** shell, chassis and interior do not touch when assembled, nor at 2 and 15 heights on the way in. Trucks swing 12 degrees each way
+- **Fit, for the even and the odd car:** shell, chassis and interior do not touch when assembled, nor at 2 and 15 heights on the way in. Trucks swing 12 degrees each way
   with printed, R46 and bought wheels. Axles turn freely in the trucks, with every kind of wheel, and fit the recesses in the wheels.
   Screws with 5 mm heads reach their seats, with room for the screwdriver.
 - **Wheels:** tread and flange the same as the R46's, if `../r46` is there.
@@ -101,13 +129,14 @@ How smooth the curves are is set by `facet_deg` (degrees from one facet to the n
 ## Accuracy
 See RESEARCH.md for sources and confidence.
 - The lengthwise layout comes from a Budd brochure drawing, and agrees with photos of real M3s to about 3 in (1 mm on the model).
-- **The odd and even cars are not quite identical.** Odd cars have a lavatory at the blind end, in place of some seats, and other equipment
-  under the floor. This model has the even car's seating in both.
+- **Underfloor:** each side of each car follows photos of that side: even 9818 (right) and 9946 (left), odd 9837, 9861 and 9945 (right) and 9773 (left). Cars changed over
+  the years: 9837 and 9861 have open air equipment where 9945 has the shallow box at the right rear. What about half of the boxes are is not known.
 - Skirt bottom is one level at 40 in. On the real car it is about 38 in at the cab and 41-42 in along the sides. Level, it lies flat on the bed.
 - **Trucks** follow the exploded view and tables of the GSI G70 truck for the LIRR M3 in the report DOT/FRA/ORD-96/01 (see RESEARCH.md; not included here). Frame, equalizer beams, springs,
   brakes and motors are one piece; the bolster with its air springs, dampers and anchor rods is part of the chassis, because on the
   real car too it stays square to the body while the frame turns under it.
 - Wheels are 33 in, as on the R46; the real ones are 32 in new. That is 0.3 mm on the model.
 - Seats are 17 in wide instead of about 19, to clear the shell's thick walls, and solid underneath.
+- Luggage racks reach 11 in out and rise 45 degrees, instead of about 16 in and 18 degrees, to print without supports.
 - Smooth, for decals: number plate, MTA logo, flags, yellow band.
-- Left out: horns and antenna, wiper, hoses, chains, amber door lights, luggage racks.
+- Left out: horns and antenna, wiper, hoses, chains, amber door lights.

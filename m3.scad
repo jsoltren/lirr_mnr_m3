@@ -6,10 +6,11 @@
 //
 // Axes: X along the car (cab face at 0, blind end at 1002 in), Y across, Z up from top of rail.
 // y>0 is the right side of the car, facing forward: the engineer's side.
-// Both cars of a married pair are this same car, coupled blind end to blind end.
+// Both cars of a married pair are this same car, coupled blind end to blind end. Inside, the odd car has a lavatory at the
+// blind end, and under the floor some of the equipment differs: interior and chassis are the even car, interior_lav and chassis_odd the odd one.
 
 /* [What to render] */
-part = "assembly"; // [assembly, assembled, shell, interior, chassis, truck, wheels, truck_metal, wheels_metal]
+part = "assembly"; // [assembly, assembled, shell, interior, interior_lav, chassis, chassis_odd, truck, wheels, truck_metal, wheels_metal]
 
 /* [Printing] */
 scale_ratio = 87.1;
@@ -235,19 +236,61 @@ module mounts() {
   }
 }
 module screw_holes() for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
-// Ceiling: solid from here up to the roof, which therefore needs no supports.
-// A flat strip between sloped coves along the car; flat and lower over the doors; flat in the cab.
-z_ceil = 132;  y_cove = 30;  g_cove = .8;  z_vest = 128.5;  z_cabc = 130.5;
+// Ceiling, from photos of 9807, 9837 and M1 9547 (RESEARCH.md): a flat panel down the middle with lights across it, hanging a little
+// below round coves that come down to the luggage racks. Lower and flat from one door pocket to the other; flat in the cab.
+// Solid from here up to the roof. The panel starts in mid-air: print the shell with supports down the middle.
+z_pan  = 138;  y_pan = 30;           // underside and half width of the panel          [P]
+z_cov  = 141.3;  y_cov = 34;         // top of the coves, where the slanted edge of the panel meets them  [P]
+r_cov  = 17;  y_wal = 55.2;          // radius of the coves; where they end, just inside the shell wall   [P]
+z_vest = 130.5;  x_vest = 64;        // lower ceiling at the doors: height, and how far to each side      [P]
+z_cabc = 130.5;
 cab_x  = 50;                         // back of the cab
-function cove(y) = min(z_ceil, z_ceil - g_cove*(abs(y)-y_cove));
-flat_x = concat([[-20,cab_x,z_cabc]], [for (d=doors) [d-27,d+27,z_vest]]);
-module above(up=0) difference() {
-  translate([-20,0,0]) rotate([90,0,90]) linear_extrude(400) scale(s(1))
-    polygon([[-70,170],[-70,cove(70)+up],[-y_cove,z_ceil+up],[y_cove,z_ceil+up],[70,cove(70)+up],[70,170]]);
-  for (f=flat_x) inch([f[0],f[1]], [-80,80], [90,f[2]+up]);
+bays   = [[cab_x,doors[0]-x_vest], [doors[0]+x_vest,doors[1]-x_vest], [doors[1]+x_vest,Lb]];   // with the high ceiling
+lamps  = concat([for (i=[0:2]) 87.5+33.7*i], [for (i=[0:10]) 337.5+33.7*i], [for (i=[0:2]) 861.5+33.7*i]);
+seams  = [115.5, 366, 422, 478, 534, 590, 646, 875];                // joints of the cove panels
+lamp_d = .36;                        // depth of the lights, mm: three layers
+flat_x = concat([[-20,cab_x,z_cabc]], [for (d=doors) [d-x_vest,d+x_vest,z_vest]]);
+cove_h = concat([[y_pan,z_pan],[y_cov,z_cov]], [for (a=[90:-6:0]) [y_wal-r_cov+r_cov*cos(a), z_cov-r_cov+r_cov*sin(a)]]);
+module above_2d(up=0) translate([0,up]) scale(s(1))
+  polygon(concat([[70,170],[-70,170]], [[-70,z_cov-r_cov]], [for (i=[0:len(cove_h)-1]) let(p=cove_h[len(cove_h)-1-i]) [-p[0],p[1]]], cove_h, [[70,z_cov-r_cov]]));
+module along(x) translate([s(x[0]),0,0]) rotate([90,0,90]) linear_extrude(s(x[1]-x[0])) children();
+module above(up=0) for (b=bays) along([b[0]-.5,b[1]+.5]) above_2d(up);
+module above_flat(up=0) for (f=flat_x) inch([f[0],f[1]], [-80,80], [f[2]+up/s(1),170]);
+// Lights and air grilles, sunk into the ceiling
+module lamp(x, y, z) translate([s(x[0]),s(y[0]),s(z)-1]) cube([s(x[1]-x[0]),s(y[1]-y[0]),1+lamp_d]);
+module grille(x, y, z, n) for (i=[0:n-1]) lamp(x, let(w=(y[1]-y[0])/n) [y[0]+w*i, y[0]+w*(i+.55)], z);     // slots along the car
+module lights() {
+  for (x=lamps) lamp([x-2.5,x+2.5], [-27,27], z_pan);
+  for (x=[962,983]) lamp([x,x+4], [-15,15], z_pan);                            // at the blind end: two short lights with a grille between
+  grille([968,981], [-15,15], z_pan, 8);
+  for (d=doors) {
+    for (k=[-1,1]) side(k) {
+      lamp([d-12,d+12], [1.5,17], z_vest);                                     // two square panels in the middle, grilles beside them
+      grille([d-12,d+12], [19,27], z_vest, 2);
+      lamp([d-6,d+6], [29,50], z_vest);                                        // at the doors, and over the seats behind them
+      for (i=[-1,1]) lamp([d+i*53-2.5,d+i*53+2.5], [25,48], z_vest);
+    }
+  }
+  for (x=seams) along([x-.7,x+.7]) for (k=[-1,1]) scale([k,1]) intersection() { translate([s(y_cov+1),0]) square([20,60]); difference() { offset(delta=.1) above_2d(); offset(delta=-.25) above_2d(); } }
 }
-module above_flat(up=0) for (f=flat_x) inch([f[0],f[1]], [-80,80], [f[2]+up,170]);
-module ceiling() intersection() { body(-wall+.2, zf); union() { above(); above_flat(); } }
+// Luggage rack in section (out, up). The real ones reach 16 in out and rise 18 degrees; these reach 11 in and rise 45, so that they print
+// without supports. in: how far its slats are cut in, mm
+module rack_2d(in=0) difference() {
+  scale(s(1)) polygon([[58,111.5],[56.5,111.5],[45,123],[44,123],[44,126],[46,126],[46.4,124.5],[58,119]]);
+  if (in>0) scale(s(1)) translate([0,-.1]) polygon([[58,105],[58,111.6],[56.5,111.6],[47,121.1],[47,105]]+[for (i=[0:4]) (i==0||i==4) ? [0,0] : [0,in/s(1)*1.414]]);
+}
+rack_x = [[52,bays[0][1]-1], [bays[1][0]+1,bays[1][1]-1], [bays[2][0]+1,1000]];
+module racks() for (k=[-1,1]) side(k) for (x=rack_x) {
+  along(x) rack_2d(.3);
+  intersection() {                                                             // slats
+    along(x) rack_2d();
+    let(n=floor(s(x[1]-x[0])/1.4)) linear_extrude(60) union() { for (i=[0:n-1]) translate([s(x[0])+i*1.4,s(43)]) square([.8,8]); }
+  }
+}
+module ceiling() intersection() {
+  body(-wall+.2, zf);
+  union() { difference() { union() { above(); above_flat(); } lights(); } racks(); }
+}
 module panes_3d() {
   // recessed field of each window group; panes cut right through, one of them a louver
   difference() { both_sides() for (w=wins) win_2d(w); body(-relief, 0); }
@@ -284,8 +327,8 @@ module shell() difference() {
 }
 
 // ================= Chassis =================
-// Underfloor equipment, placed from photographs of 9818 (right side), 9837 (right) and 8023 (left, Metro-North).
-// Positions are good to about 10 in. What most of the boxes are is not known: see RESEARCH.md.
+// Underfloor equipment. Lengthwise positions were solved from photos of 9773, 9818, 9837, 9861, 9945, 9946 and M3A 8023 with a camera fit that allows for
+// how far in the boxes hang: the cars agree to about 5 in. What each part is, and how sure that is: docs/chassis_labels.pdf and RESEARCH.md.
 z_cbi = s_in(z_cb);
 module ebox(k, x, y, z0, z1=z_cbi+.5) side(k) inch(x, y, [z0,z1]);
 module cabinet(k, x, zb, n=1, latch=0) {
@@ -315,29 +358,63 @@ module ladder(k, x) side(k) {                          // just outside the reach
   for (p=x) bar([p,50.5,42], [p,50.5,18]);
   for (z=[18,34]) bar([x[0],50.5,z], [x[1],50.5,z]);
 }
-module equipment() {
+// The low box at the left rear, well in from the side, under the duct: mesh in front, slanted at its front end, and sloped on top so that it prints without supports
+module low_box(k, x, zb) {
+  ebox(k, x, [12,27], zb);
+  side(k) hull() { inch(x, [32,38.5], [zb,zb+9]); inch(x, [26,27], [zb,zb+19]); inch([x[0]-7,x[0]], [26,34], [zb,zb+1.5]); }
+  for (p=[x[0],(x[0]+x[1])/2-1,x[1]-2]) ebox(k, [p,p+2], [36,41], zb, zb+9);
+  for (z=[zb,zb+2.5,zb+5,zb+7.5]) ebox(k, x, [36,z==zb||z>zb+7?41:39.8], z, z+1.5);
+}
+// Air for the motors of the rear truck: a flat duct with a strap round it, tapering into a round pipe. The web above the pipe is not real
+module motor_duct(k) side(k) {
+  inch([619,638], [24,42], [28,z_cbi+.5]);  inch([628,637], [24,43.6], [26.6,z_cbi+.5]);
+  hull() { inch([637,638], [24,42], [28,z_cbi+.5]); inch([662,663.5], [34,41], [31.5,z_cbi+.5]); }
+  for (q=[[[661,38],[732,38]], [[732,38],[754,29]], [[754,29],[768,29]]]) {            // it goes round the head of the shell screw
+    hull() for (v=q) translate([s(v[0]),s(v[1]),s(34)]) sphere(d=s(6), $fn=24);
+    hull() for (v=q) inch([v[0]-1,v[0]+1], [v[1]-2,v[1]+2], [34,z_cbi+.5]);
+  }
+  hull() { inch([767,768], [26,32], [31,z_cbi+.5]); inch([780,781], [26,32], [29,z_cbi+.5]); }
+}
+// Both cars have the same trucks, steps, grids, blower, motor duct and low box. In between they differ. Even: as on 9818 (right) and 9946 (left).
+// Odd: as on 9837, 9861 and 9945 (right) and 9773 (left).
+module equipment(odd=false) {
+  for (k=[-1,1]) { ladder(k, [207,230]);  grids(k, [262,373]);  ladder(k, [735,757]); }
   // right side, front to rear
-  ladder(1, [205,226]);
-  grids(1, [255,362]);                                  // starts at 252 or so: moved for the head of a shell screw
-  cabinet(1, [372,402], 25, latch=2);  ebox(1, [372,388], [30,47], 16);
-  ebox(1, [407,424], [30,42], 24);  side(1) translate([s(415.5),s(42),s(31)]) rotate([-90,0,0]) cylinder(d=s(12), h=s(6));
-  cabinet(1, [427,490], 14, latch=3);
-  mesh_box(1, [494,534], 14);
-  ebox(1, [571,585], [30,49], 18);
-  cabinet(1, [602,662], 16);
-  ebox(1, [672,712], [30,48], 32);
-  ladder(1, [715,737]);
+  cabinet(1, [386,414], 25, latch=2);  ebox(1, [392,406], [30,47], 16);
+  ebox(1, [419,438], [30,42], 24);  side(1) translate([s(428.5),s(42),s(31)]) rotate([-90,0,0]) cylinder(d=s(12), h=s(6));
+  if (odd) {
+    side(1) hull() { inch([440,490], [18,50], [21,z_cbi+.5]); inch([440,490], [18,45], [14.5,15.5]); }                     // panel with a curved foot
+    ebox(1, [459,461.5], [49,51.6], 21, 35);                                                                              // its lever and two hooks
+    for (x=[449,483]) ebox(1, [x,x+2], [49,51.6], 32, 38);
+    ebox(1, [489,593], [18,46], 15);                                                                                      // long cabinet: two doors, further in
+    for (x=[[492,565],[567,591]]) ebox(1, x, [45,47.8], 17, 37.5);
+    ebox(1, [600,612], [30,49], 18);
+    ebox(1, [778,789], [44,51], 24);                                                                                      // small box behind the step
+  } else {
+    cabinet(1, [441,512], 14, latch=3);
+    mesh_box(1, [515,553], 16);
+    ebox(1, [590,604], [30,49], 18);
+  }
+  cabinet(1, [624,683], 16);
+  ebox(1, [694,732], [30,48], 32);
   // left side, front to rear
-  ladder(-1, [205,226]);
-  grids(-1, [257,367]);
-  ebox(-1, [420,437], [20,44], 26);
-  side(-1) translate([s(456),0,s(28)]) rotate([-90,0,0]) { cylinder(d=s(22), h=s(47)); cylinder(d=s(25), h=s(44)); }    // blower for the traction motors
-  side(-1) inch([446,466], [10,42], [30,z_cbi+.5]);
-  bar([515,-48,42], [515,-48,16]);  ebox(-1, [512,518], [30,48.5], 32);
-  mesh_box(-1, [574,611], 14);
-  ebox(-1, [614,646], [24,46], 29);  ebox(-1, [622,630], [36,48], 22);
-  cabinet(-1, [670,722], 14, n=2);
-  ladder(-1, [727,749]);
+  ebox(-1, [382,416], [22,42], 36);                       // flat duct to the front truck, and its hopper
+  side(-1) hull() { inch([415,441], [22,42], [36,z_cbi+.5]); inch([429,440], [22,42], [31,36]); }
+  side(-1) translate([s(461.5),0,s(36.5)]) rotate([-90,0,0]) { cylinder(d=s(21), h=s(47)); translate([0,s(3),0]) cylinder(d=s(26), h=s(43)); }    // blower for the traction motors
+  side(-1) inch([450.5,472.5], [10,47], [36.5,z_cbi+.5]);
+  side(-1) hull() { inch([441,444], [43,45], [24,37]); inch([441,456], [43,45], [31,37]); }                                 // its guard, marked F-END
+  if (odd) {
+    ebox(-1, [476,486], [36,45], 25);  ebox(-1, [490,501], [34,43], 31);                                                    // valves
+    bar([548,-48,42], [548,-48,16]);  ebox(-1, [545,551], [30,48.5], 32);
+    mesh_box(-1, [579,616], 16);
+  } else {
+    for (x=[478,485]) bar([x,-41,42], [x,-41,24]);                                                                          // hoses
+    ebox(-1, [497,549], [18,48], 17);  ebox(-1, [497,515], [18,50.4], 14);                                                  // white cabinet: a post, and a door with slots
+    difference() { ebox(-1, [517,547], [47,50.4], 18, 37.5); for (x=[521:6:545]) ebox(-1, [x,x+2], [49,52], 31.5, 36); }
+    ebox(-1, [553,559], [42,49], 30);                                                                                       // strap
+  }
+  motor_duct(-1);
+  low_box(-1, [662,734], 11);
 }
 // What hangs from the body at each truck: the bolster with its air springs, dampers, anchor rods and their brackets.
 // On the GSI G70 the truck frame turns under the bolster, and the anchor rods keep the bolster square to the body, so all this
@@ -388,11 +465,11 @@ module pilot() {
   for (k=[-1,1]) side(k) hull() { inch([14,17], [24,27], [14,z_cbi+.5]); inch([14,34], [24,27], [z_cbi-1,z_cbi+.5]); }  // gussets
   for (k=[-1,1]) side(k) { bar([24,50,42], [24,50,27]); bar([39,50,42], [39,50,27]); inch([22.5,40.5], [46,56], [25.5,28.5]); } // steps
 }
-module chassis() difference() {
+module chassis(odd=false) difference() {
   union() {
     translate([0,0,z_cb]) linear_extrude(floor_t) foot2d(-wall-clr);
     for (i=[0,1]) at_truck(i) truck_gear();
-    equipment();
+    equipment(odd);
     pilot();
     inch([236,776], [-7,7], [28,z_cbi+.5]);                 // centre spine: not on the real car, stiffens the floor
     for (n=[0,1]) let(x=ends_x[n]) intersection() {         // coupler pads
@@ -432,9 +509,11 @@ module bench(x, dir, k, n, skip=0, low=false) at_floor(x) side(k) {
   }
 }
 // Top of anything that reaches the ceiling: it follows the shell's ceiling, .4 mm below it
+// and leaves the way up free for the luggage racks
 module under_ceiling() difference() {
   body(-wall-.35, zf);
-  translate([0,0,-.4]) { above(); above_flat(); }
+  above(-.4);  above_flat(-.4);
+  for (k=[-1,1]) side(k) for (x=rack_x) along([x[0]-1.2,x[1]+1.2]) hull() { offset(delta=.35) rack_2d(); translate([0,20]) offset(delta=.35) rack_2d(); }
 }
 // Partition beside a door, between the wall and the aisle, with a pole at its edge and a frame for a poster
 module partition(x, k) {
@@ -472,24 +551,46 @@ module cab() {
 rows = [[51,1],[84.5,1],[118,1],[151,1]];                    // ahead of door 1: backs to the cab
 mid  = [[338,-1],[372,-1],[405.5,-1],[439,-1],[472.5,-1],[499.5,-1],[507,1],[538,1],[572,1],[605.5,1],[639,1],[672.5,1]];
 back = [[859,-1],[892.7,-1],[926.4,-1],[960.1,-1],[993.8,-1]];
-module furniture() {
+chair_space = false;                                         // true: no seats in front of the second door on the right, room for a wheelchair instead
+// Lavatory of the odd cars, right rear corner. Place and size from the B car in the brochure, which has it on the other side; the side, the doors
+// and the poster from photos of 9807 and M1 9547
+lav_x = [932, 984.5];  lav_y = 20;
+module lavatory() at_floor() {
+  yl = s(lav_y);  xa = s(lav_x[0]);  xb = s(lav_x[1]);
+  for (x=[xa,xb]) translate([x-part_t/2,yl-part_t/2,0]) cube([part_t,yw-yl+part_t/2,40]);
+  translate([xa,yl-part_t/2,0]) cube([s(Lb)-xa,part_t,40]);
+  translate([xa,yl,0]) cylinder(d=1.4, h=40, $fn=32);                          // post at the corner
+  translate([xa-part_t/2-.3,s(35),s(55)]) rotate([90,0,90]) linear_extrude(1) ring(.5) square([s(18),s(30)], center=true);    // poster
+  translate([0,yl-part_t/2+.1,0]) rotate([90,0,0]) linear_extrude(.4) {        // doors: lavatory, and a locker at the end
+    difference() { translate([s(943),0]) square([s(22),s(76)]); translate([s(943)+.5,-1]) square([s(22)-1,s(76)+.5]); }
+    difference() { translate([s(987),s(10)]) square([s(8),s(60)]); translate([s(987)+.45,s(10)+.45]) square([s(8)-.9,s(60)-.9]); }
+    translate([s(946.5),s(36)]) circle(d=.7, $fn=16);                          // latch
+    translate([s(954),s(62)]) square([s(8),.6], center=true);                  // sign
+  }
+  translate([xa,yl,0]) cube([s(12),yw-yl,s(32)]);                              // counter
+  translate([s(971),yl,0]) cube([s(13),yw-yl,s(30)]);                          // toilet, with the housing behind it
+  translate([s(964),s(35),0]) { cylinder(d1=s(9), d2=s(15), h=s(17)); translate([0,-s(7.5),0]) cube([s(9),s(15),s(17)]); }
+}
+module furniture(lav=false) {
   for (r=rows) { bench(r[0], r[1], -1, 3, low=true); bench(r[0], r[1], 1, 2); }
   for (i=[0:len(mid)-1]) let(r=mid[i]) {
     bench(r[0], r[1], -1, 2, skip=(i==4?1:0));                // the ducts take one window seat on each side
     bench(r[0], r[1],  1, 3, skip=(i==7?1:0), low=true);
   }
-  for (i=[0:4]) let(r=back[i]) { bench(r[0], r[1], -1, 2); bench(r[0], r[1], 1, i==4?2:3, low=(i<4)); }
+  // Behind the second door the bench for three is on the right in even cars and on the left in odd ones, opposite the lavatory
+  let(k = lav ? -1 : 1) for (i=[0:4]) let(r=back[i]) { if (!lav || i<3) bench(r[0], r[1], -k, 2); bench(r[0], r[1], k, i==4?2:3, low=(i<4)); }
+  if (lav) lavatory();
   for (d=doors, k=[-1,1]) {                                   // pairs with their backs to each doorway
-    for (dir=[-1,1]) { bench(d+dir*30.6, dir, k, 2); partition(d+dir*28.8, k); }
+    for (dir=[-1,1]) { if (!(chair_space && d==doors[1] && k==1 && dir==-1)) bench(d+dir*30.6, dir, k, 2); partition(d+dir*28.8, k); }
   }
   duct([452,480], -1);  duct([538,565.5], 1);
   cab();
 }
 // Outline of the tray: it goes in through the bottom of the shell
 module tray2d(g=0) intersection() { foot2d(-wall-.4); translate([0,-yw-g]) square([400,2*(yw+g)]); }
-module interior() difference() {
+module interior(lav=false) difference() {
   union() {
-    intersection() { furniture(); under_ceiling(); linear_extrude(100) tray2d(e); }
+    intersection() { furniture(lav); under_ceiling(); linear_extrude(100) tray2d(e); }
     translate([0,0,zf]) linear_extrude(i_fl) tray2d();
   }
   for (d=doors, k=[-1,1]) side(k) translate([s(d)-boss[0]/2-.4,boss[1]-.4,zf-1]) cube([boss[0]+.8,10,10]);   // screw blocks
@@ -629,8 +730,9 @@ module tip_sweep() for (t=trucks, i=[-1,1], k=[-1,1]) translate([s(t),0,0]) for 
 // fresh: a part to work out again all the same, for the controls that change its size
 pre = "";  fresh = "";
 module the_shell()    if (pre=="" || fresh=="shell") shell(); else import(str(pre, "/shell.nef3"));
-module the_chassis()  if (pre=="" || fresh=="chassis") chassis(); else import(str(pre, "/chassis.nef3"));
-module the_interior() if (pre=="" || fresh=="interior") interior(); else import(str(pre, "/interior.nef3"));
+odd = false;                                                 // in the checks: the odd car, with its own chassis and interior
+module the_chassis(odd=odd)  if (pre=="" || fresh=="chassis") chassis(odd); else import(str(pre, odd ? "/chassis_odd.nef3" : "/chassis.nef3"));
+module the_interior(lav=odd) if (pre=="" || fresh=="interior") interior(lav); else import(str(pre, lav ? "/interior_lav.nef3" : "/interior.nef3"));
 module trucks_on(a=0) for (i=[0,1]) translate([s(trucks[i]),0,0]) rotate(a) children();
 module axles() for (i=[-1,1]) translate([i*s(wheelb)/2,0,wheel_d/2]) children();
 module assembly() {
@@ -655,12 +757,16 @@ if (part=="assembly")        assembly();
 else if (part=="assembled")  assembled();
 else if (part=="shell")      diag() translate([0,0,-s(z_sill)]) the_shell();
 else if (part=="interior")   diag() translate([0,0,-zf]) the_interior();
+else if (part=="interior_lav") diag() translate([0,0,-zf]) the_interior(true);
 else if (part=="chassis")    diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis();        // turned over: flat floor on the bed
+else if (part=="chassis_odd") diag() rotate([180,0,0]) translate([0,0,-zf]) the_chassis(true);
 else if (part=="truck")      rotate([180,0,0]) translate([0,0,-z_piv]) truck();              // turned over as well
 else if (part=="wheels")     wheels();
 else if (part=="save_shell")    render() shell();
 else if (part=="save_chassis")  render() chassis();
+else if (part=="save_chassis_odd") render() chassis(true);
 else if (part=="save_interior") render() interior();
+else if (part=="save_interior_lav") render() interior(true);
 else if (part=="truck_metal")  rotate([180,0,0]) translate([0,0,-z_piv]) truck(metal_d);     // for bought wheelsets, straight on their axles
 else if (part=="wheels_metal") wheels_metal();                                               // sleeves for bought wheelsets in the regular truck
 // interference checks: each should come out empty

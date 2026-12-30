@@ -16,22 +16,24 @@ from scipy.spatial import cKDTree
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SCAD, OUT = os.path.join(ROOT, 'm3.scad'), os.path.join(ROOT, 'stl')
-PARTS = {'assembled': 1, 'shell': 1, 'interior': 1, 'chassis': 1, 'truck': 1, 'wheels': 6, 'truck_metal': 1, 'wheels_metal': 4}   # and how many solids each should be
+PARTS = {'assembled': 1, 'shell': 1, 'interior': 1, 'interior_lav': 1, 'chassis': 1, 'chassis_odd': 1, 'truck': 1, 'wheels': 6, 'truck_metal': 1, 'wheels_metal': 4}   # and how many solids each should be
 BED = 256                                                        # mm
 IN = 25.4 / 87.1
 SIZE = [(1002 + 4.5 + 8.7) * IN, 126 * IN + 2 * .35, 156 * IN + .7 + .35]   # the assembled car: published size plus flanges and raised trim
 # name, options, whether it should come out empty. The last ones are controls: they must NOT be empty
 CHECKS = ([('check_chassis', {}, True), ('check_insert', {}, True), ('check_interior', {}, True)]
           + [('check_lower', {'lower': z}, True) for z in ([.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28])]    # as on the R46
-          + [('check_swing', {'swing': [a], 'gear': g}, True) for g in ('printed', 'r46', 'metal') for a in (-12, 0, 12)]
-          + [('check_swing', {'swing': [a], 'gear': 'flush', 'wheel_d': 10.5}, True) for a in (-12, 0, 12)]                  # 36 in wheels
+          + [(c, {'odd': 1}, True) for c in ('check_chassis', 'check_insert', 'check_interior', 'check_screws')]               # the odd car: other chassis, other interior
+          + [('check_lower', {'lower': z, 'odd': 1}, True) for z in ([.5, 5, 13], [1, 7, 16], [2, 9, 19], [3, 11, 22], [4, 25, 28])]
+          + [('check_swing', {'swing': [a], 'gear': g, **o}, True) for g in ('printed', 'r46', 'metal') for a in (-12, 0, 12) for o in ({}, {'odd': 1})]
+          + [('check_swing', {'swing': [a], 'gear': 'flush', 'wheel_d': 10.5, **o}, True) for a in (-12, 0, 12) for o in ({}, {'odd': 1})]                  # 36 in wheels
           + [('check_axles', {'gear': g}, True) for g in ('printed', 'r46', 'metal', 'flush', 'sleeve')] + [('check_axles', {'gear': 'flush', 'wheel_d': 10.5}, True), ('check_sleeve', {}, True), ('check_glue', {}, True), ('check_screws', {}, True)]
           + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False),
              ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)])
 
-BIG = ['shell', 'chassis', 'interior']                          # slow to work out: done once, and reused by whatever needs them
-NEEDS = {'shell': ['shell'], 'chassis': ['chassis'], 'interior': ['interior'], 'assembled': BIG, 'check_chassis': ['shell', 'chassis'],
-         'check_insert': ['shell', 'chassis'], 'check_interior': BIG, 'check_screws': BIG, 'check_lower': ['shell', 'interior'], 'check_swing': ['shell', 'chassis']}
+BIG = ['shell', 'chassis', 'chassis_odd', 'interior', 'interior_lav']                          # slow to work out: done once, and reused by whatever needs them
+NEEDS = {'shell': ['shell'], 'chassis': ['chassis'], 'chassis_odd': ['chassis_odd'], 'interior': ['interior'], 'interior_lav': ['interior_lav'], 'assembled': ['shell', 'chassis', 'interior'], 'check_chassis': BIG[:3],
+         'check_insert': BIG[:3], 'check_interior': BIG, 'check_screws': BIG, 'check_lower': ['shell', 'interior', 'interior_lav'], 'check_swing': BIG[:3]}
 SLOTS = threading.Semaphore(max(2, (os.cpu_count() or 4) * 2 // 3))
 
 
@@ -108,7 +110,7 @@ def build(part, tmp):
     path = os.path.join(tmp, part + '.stl')
     log, t = scad(path, {'part': part, 'pre': tmp})
     if not os.path.exists(path) or 'WARNING' in log or 'ERROR' in log:
-        return f'{part:10} FAILED\n' + '\n'.join(l for l in log.splitlines() if 'WARN' in l or 'ERR' in l)[:800], False
+        return f'{part:12} FAILED\n' + '\n'.join(l for l in log.splitlines() if 'WARN' in l or 'ERR' in l)[:800], False
     tri = read_ascii(path)
     out = os.path.join(OUT, part + '.stl')
     write_binary(out, tri)

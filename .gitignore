@@ -2,3 +2,4 @@ __pycache__/
 result.json
 ._*
 docs/*.pdf
+!docs/chassis_labels.pdf
