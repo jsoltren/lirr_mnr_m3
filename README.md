@@ -151,6 +151,9 @@ swatch to match. The model stays an LIRR car in one visible way: twin headlights
 It also has the later MTA logos for the front and sides, since some cars may already have had them by then. For another pair: `python3 decals/decals_mnr_2001.py 8046`.
 No dated photo of an M3A from those years was found; page 4 and RESEARCH.md say what it is based on.
 
+**LIRR about 2001:** `decals/M3_2001_decals_9821-9822.pdf`: yellow nose, MTA logo on a pale patch, bare sides and door sills, diamond "Watch the Gap" signs, no flags. It also has
+the blue side bands that a few cars still had, and flags for a car after September 11, 2001. For another pair: `python3 decals/decals_2001.py 9883`.
+
 ## Rebuilding
 
     python3 tools/build.py              # all STLs and all checks, about 4 minutes

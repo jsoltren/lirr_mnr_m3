@@ -131,6 +131,25 @@ the sides agree to about 2". The main ones look the same from 9779 in 2007 to 98
 - The space ahead of door 2 is flat for 40.4" on the model, so the side logo decal is 40" long, not 43".
 - The outline of the MTA disc comes from `MTA New York City Subway - Roundel.svg` on Wikimedia Commons. The square numerals are drawn after the photos; Metro-North used the same ones, and 8023 shows 0 and 2. 6 was not seen.
 
+### LIRR M3 about 2001
+For `decals/decals_2001.py`. Sizes and places are those of the later set, except as noted.
+
+| Feature | About 2001 | Evidence |
+|---|---|---|
+| Nose | yellow band, black number, twin headlight | M1 or M3, September 2002 [o]; 9821, April 2006 [p]. The yellow came to the M1s by the late 1980s and to the M3s too [13] |
+| Front logo | MTA disc on a pale patch, about 40 x 32 | [o]. Without the patch on 9821 [p] and 9779. The patch covers the older M logo |
+| Older front logo | M ball over "Long Island / Rail Road" | 9883 on [2], Mineola, "1990's". Not in the set |
+| Sides | bare steel | 9883 in the 1990s, 9779 in 2007 [2] |
+| Blue side band | on a few cars | Gone from most by 1991 [14]; the M3s that kept it had their original paint [13]. 9804 in a photo on [10] |
+| White number in the band | near the first door | [11] only |
+| Gap signs | diamonds, about 6.2 x 6.8, low on the door glass, z 95 | 9779 in 2007 [2]. [2] dates the diamond 1990-2009, the triangle from 2009 |
+| Door sills | bare | 9779 in 2007 [2] |
+| Red sign at the top of the door glass, emergency access label, white label on the skirt | as in the later set | 9779 in 2007 [2] |
+| Flags and motto | probably not before September 11, 2001 | revived after that, say posts of 2005 and 2006 [15]; not on 9883 in the 1990s, there on 9779 in 2007 |
+
+- On the decal the patch is 37 x 29 and its logo 5% smaller, so that it ends above the raised hatch beside the storm door.
+- The black sign, the caution labels and the wheelchair signs of the later set are left out: no early photo shows them. The blind end is taken from the later set.
+
 ### Metro-North M3A
 For `decals/decals_mnr.py`. Sides from 8023 (left, nearly broadside, 2018), to about 3"; 8121 and 8010 (right) for what differs there. Front from the telephoto view [a] and museum car 8003 [j].
 
@@ -172,7 +191,7 @@ So in 2001 the nose was very likely still plain, and there were probably cars wi
 | Name, sides | 37 wide, capitals 4.5, 5.2 apart | right of each door, z 98 | M2 in 1994 [n], flattened with the window as the scale: 37.3 wide, 5.1 apart. [11] gives 37.6 |
 | METROPOLITAN TRANSPORTATION AUTHORITY | as on the LIRR's | over the windows | [11] only |
 | Number plate | as on the LIRR's | cream | [n] |
-| "Watch the Gap" diamond | about 6 x 8 | low on the door windows | [n] |
+| "Watch the Gap" diamond | about 6.2 x 6.8, as on LIRR 9779 | low on the door windows | [n] |
 
 - The M is white, clearly lighter than the body [m]. The storm door and the surround of the engineer's window were black, and the mouldings across the nose bright.
 - The M2s have the state seal where Rapido puts the ball on the sides, and red where the M3A has blue.
@@ -267,6 +286,9 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 10. https://rapidotrains.com/m3-m3a-railcar-history-masterclass
 11. Brochure for Rapido's HO M3 and M3A, artwork "Blue Band / w/Headlight", https://rapidotrains.com/media/pdf/207%20-%20Budd%20M3_M3A%20Cars%20WEB%20(2).pdf
 12. https://railroad.net/the-name-metro-north-t43957.html (post of October 2007)
+13. https://railroad.net/first-day-of-m1-service-t157169-15.html (post #1288394)
+14. https://railroad.net/p72-mta-quot-blue-stripe-quot-paint-schemes-t174227.html
+15. https://railroad.net/post201754.html
 
 Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(railcar). Not copied here; check each page for its license.
 - 9818: `Long Island Rail Road M3 (May 2024).jpg`; 9945 and 9946: `Long Island Rail Road car 9945 (9946), Port Washington, March 21, 2024.jpg`
@@ -282,6 +304,7 @@ Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(
 - [j] `MNRR M3A at Danbury RR Museum.jpg`, 8003
 - [i] `Long Island Rail Road car 9945, Port Washington, March 21, 2024.jpg` and the same for 9946
 - [k] `M3-Harmon.jpg`, [l] `Mnrr M1A.jpg`, [m] `MTACDOTpic.jpg`, M2 at New Haven, [n] `MNRR M2 at Stamford, 1994.jpg`
+- [o] `LIRR (39997352).jpg`, September 2002, [p] `Lirr m3.jpg`, 9821, April 2006
 
 nycsubway.org's robots.txt disallows `/perl/show` to automated tools, which is where its LIRR photos are. Five wiki pages and three thumbnails were
 fetched, with pauses. Its LIRR galleries are worth browsing by hand, starting at https://www.nycsubway.org/wiki/LIRR_Long_Island_Rail_Road.

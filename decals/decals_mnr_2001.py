@@ -58,9 +58,9 @@ def plate(num):
 
 
 def gap(p):
-    """Yellow diamond on the glass of the doors."""
-    p.poly(D.fillet([(0, 4, .3), (3, 0, .3), (0, -4, .3), (-3, 0, .3)])); p.fill(D.SIGN)
-    for z, t, w in ((1.05, "WATCH", 3.0), (-.1, "THE", 1.7), (-1.25, "GAP", 1.9)): p.text(0, z, .8, t, INK, width=w)
+    """Yellow diamond on the glass of the doors, used from 1990 to 2009."""
+    p.poly(D.fillet([(0, 3.4, .35), (3.1, 0, .35), (0, -3.4, .35), (-3.1, 0, .35)])); p.fill((.98, .72, .08))
+    for z, t, w in ((.95, "WATCH", 3.3), (-.35, "THE", 1.85), (-1.6, "GAP", 1.9)): p.text(0, z, .95, t, INK, width=w)
 
 
 # Seen from outside, on both sides of the car: ball left of each door, name right of it. Each in the middle of its flat space
@@ -196,7 +196,7 @@ def main():
         [("B", "side band, cab end: 2 per car, 2 spare", 6, (w[0], bh, M.side_band(0)))],
         [("B", "side band, blind end: 2 per car, 2 spare", 6, (w[2], bh, M.side_band(2)))],
         [("D", f"plate {even}: 2, 1 spare", 3, (16.4, 5.5, plate(even))), ("D", f"plate {odd}: 2, 1 spare", 3, (16.4, 5.5, plate(odd)))],
-        [("H", "gap signs for the door glass: 8 per car, 4 spare", 20, (6, 8, gap))],
+        [("H", "gap signs for the door glass: 8 per car, 4 spare", 20, (6.2, 6.8, gap))],
     ], x0, 17*MM, right)
     D.ruler(c, x0, y + 6*MM); c.show_page()
     guide(s, c, even, odd); s.finish(); print(out)
