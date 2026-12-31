@@ -64,7 +64,7 @@ def paint(kind):
 
 INFO = {
  "lirr1985": ("LIRR M3", "as delivered, 1985", 9837,
-    ["No headlight yet: leave it off (see the README), or live with it.", "The \"M\" is on the side of each door toward the middle of the car, and reads the same on both sides.",
+    ["No headlight yet: print shell_no_headlight.", "The \"M\" is on the side of each door toward the middle of the car, and reads the same on both sides.",
      "The number is small, in the band, under the \"M\" at the first door.", "The front has no number. The black round the front windows is paint.", "The blind ends are left plain: no early photo of them was found."],
     ["Nearly all of it is on the builder's photo of 9837, new at Red Lion in 1985 or 1986: band, both kinds of \"M\", letters, number, plate, no headlight.",
      "That photo is black and white. The blue of the band is taken from cars that kept it; the two blues of the \"M\" are a guess.",
@@ -78,14 +78,14 @@ INFO = {
      "it stayed until the MTA disc covered it.",
      "The diamonds on the doors were used from 1990 to 2009.", "The MTA disc came in 1994 and reached the M3s over the years after that."]),
  "mnr1984": ("Metro-North M3A", "as delivered, 1984", 8022,
-    ["No headlight yet: leave it off (see the README), or live with it.", "The ball C is left of each door and the name G right of it, on both sides of the car.", "The band B comes in three pieces per side; the long one has the number.",
+    ["No headlight yet: print shell_no_headlight.", "The ball C is left of each door and the name G right of it, on both sides of the car.", "The band B comes in three pieces per side; the long one has the number.",
      "The front has no number. The black round the front windows is paint.", "The blind ends are left plain: no photo of them was found."],
     ["No photo of a new M3A was found. The look is that of Rapido's history of the car: blue band all round, \"M\" ball, Metro-North Commuter Railroad.",
      "Rapido says the headlight was added in the late 1990s.", "Ball and name are measured on M2s with the same markings, photos of 1994 and 2009. Their places on the sides are from Rapido's artwork.",
      "The diamond gap signs are left out: they came in 1990. The set for about 2001 has them."]),
  "mnr2006": ("Metro-North M3A", "2006, before the chevrons", 8022,
     ["The nose is still plain blue; only the panel T is new.", "The logo C reads the same way on both sides: disc at the left.", "H goes on the glass of the doors.", "The front has no number. The black round the engineer's window is paint.",
-     "The M3A has a single round headlight: the M2's fits, see the README."],
+     "The M3A has a single round headlight: print shell_round_headlight."],
     ["Nose: an M3A at Croton-Harmon, August 2006. By July 2006 an M1A already had chevrons.", "Sides: 8023 as photographed in 2018, but with the gap signs of before 2009.",
      "In 2006 there were still cars with the \"M\" ball: for those, take the set for 1984 with the diamonds of this one."])}
 

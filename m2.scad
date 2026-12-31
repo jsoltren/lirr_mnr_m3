@@ -7,7 +7,7 @@
 // Three cars. A pair is an even car and an odd one, coupled blind end to blind end; a bar car takes the place of the odd one.
 car  = "even";     // [even, odd, bar]  even: "A" car with the pantograph.  odd: "B" car with the lavatory.  bar: cafe car, odd number
 include <m3.scad>
-part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear_even, chassis_even, pantograph, headlight]
+part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear_even, chassis_even, pantograph]
 
 // ================= Shell =================
 // Blank plates in the middle window group, both sides, over the air housings. The bar car has no middle windows on the right: the bar is there [P]
@@ -16,10 +16,7 @@ function side_has(k,j) = !(car=="bar" && k>0 && j>=1 && j<=3);
 function rail_x(d,k) = k<0 ? d-door_w/2-4.5 : d+door_w/2+4.5;                                       // at the left of each door as you face it [P]
 module markers_2d() for (z=[122,128]) translate([s(77),s(z)]) circle(d=.9);                         // [d]
 vents_x = [76,976];                                                                                 // [d][P]
-// Delivered without a headlight over the door. It came later, and is a part of its own: glue it on, or leave it off
-module headlight_mount_2d() {}
-module headlight() {}
-module headlight_cuts() {}
+light = "round";    // it came in the Metro-North years; "none" for a car as delivered
 
 // The long housing on the roof, for the resistor grids. z, half width. The ends slope and have mesh in them [d]; the width is from photos [P]
 hump_s = [[146,46],[150,45],[168,41.5],[173,38.5],[176,31],[177,20]];
@@ -94,22 +91,7 @@ module pan_frame() difference() {
 }
 module pantograph() { translate([-s(pan_x[0]),0,0]) pan_deck();  translate([-s(pan_x[0])+2,21,0]) pan_frame(); }
 
-// ---- Headlight: a round lamp on a curved foot over the storm door [P] ----
-z_lamp = 147.5;  x_lens = -2.4;  foot_t = 2.2;
-module lamp_part() difference() {
-  union() {
-    translate([s(x_lens),0,s(z_lamp)]) rotate([0,90,0]) { cylinder(d=s(10.8), h=s(5)); translate([0,0,s(5)-.01]) cylinder(d1=s(10.8), d2=s(7), h=s(17)); }
-    difference() {                                         // flat in front, to print lens down without supports; the back takes the curve of the cab
-      translate([s(x_lens),0,s(z_sill)]) rotate([90,0,90]) linear_extrude(foot_t) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[7,106],[-7,106],[-15.5,98]]*s(1));
-      translate([s(x_lens)-1,0,s(z_lamp)]) rotate([0,90,0]) difference() { cylinder(d=s(10.8)+1, h=1.3); cylinder(d=s(10.8), h=4, center=true); }        // a groove sets off the lamp
-    }
-  }
-  body(.03);
-  translate([s(x_lens)-1,0,s(z_lamp)]) rotate([0,90,0]) cylinder(d=s(8), h=1.4);
-}
-module headlights() for (i=[0:2]) translate([i*9,0,-s(x_lens)]) rotate([0,-90,0]) translate([0,0,-s(z_lamp)]) lamp_part();     // one, and two spare
 module extras(push=.05) {                                  // push: into the shell, so that the assembled car is one solid
-  translate([push,0,-push]) lamp_part();
   if (car=="even") { translate([0,0,s(z_pad)-push]) pan_deck();  translate([0,0,s(z_ins)-push-.02]) pan_frame(); }
 }
 
@@ -238,6 +220,5 @@ module cafe() {
   house(-1, 17.5);
 }
 if (part=="pantograph") pantograph();
-else if (part=="headlight") headlights();
 else if (part=="check_extras") intersection() { the_shell(); extras(push); }
 push = -.01;

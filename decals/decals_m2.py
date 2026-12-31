@@ -160,11 +160,11 @@ def make(year, n, who=None):
     for num, k in ((even, -1), (even, 1), (odd, -1), (odd, 1)):
         marks = picture_extras(num, k, bar) + side_marks(year, num, k, ct, bar); have = {m[0] for m in marks}; b = bar and num % 2
         rows.append((num, k, {a: v for a, v in tags.items() if a in have}, marks, "bar car" if b else "with pantograph" if num % 2 == 0 else "", [WINS[0], WINS[4]] if b and k > 0 else None))
-    hints = {1973: ["Before the headlight: do not glue it on.", "The number is small, low in the band, just ahead of the first door.", "Nothing reads differently on the two sides of the car.",
+    hints = {1973: ["Before the headlight: print the shell that ends in _no_headlight.", "The number is small, low in the band, just ahead of the first door.", "Nothing reads differently on the two sides of the car.",
                     "The front has no number. The black round the front windows is paint.", "The blind ends are plain: no photo of them was found."],
-             1983: ["Glue the headlight on for this set.", f"C, {'the seal' if ct else 'the ball'}, is on the side of each door toward the middle of the car,", "G and N on the other side, the same on both sides of the car.",
+             1983: [f"C, {'the seal' if ct else 'the ball'}, is on the side of each door toward the middle of the car,", "G and N on the other side, the same on both sides of the car.",
                     "H goes low on the glass of the doors. T and Q are at the first door only.", "The band B comes in three pieces per side; the long one has the number.", "The front has no number. The black round the front windows is paint."],
-             2001: ["Glue the headlight on for this set.", "A is the band with the chevrons, X the panel with the logo. The red round the windows is paint.", "The number is in the middle of the band. C reads the same way on both sides.",
+             2001: ["A is the band with the chevrons, X the panel with the logo. The red round the windows is paint.", "The number is in the middle of the band. C reads the same way on both sides.",
                     "H also goes low on the door windows.", "The front has no number. The blind ends are plain: no photo of them was found."]}[year]
     if bar: hints.append(f"{odd} is the bar car. " + ("" if year == 1973 else "Y is the sign put out at its door when the bar was open."))
     steps = ["1. Decals need a gloss surface: spray the painted shell with gloss clear, or smooth silver, and let it dry.",

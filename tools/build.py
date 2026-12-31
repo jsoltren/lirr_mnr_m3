@@ -18,13 +18,14 @@ from scipy.spatial import cKDTree
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'stl')
 # What there is to build: a source file and its options. The M2 is three cars, each with its own shell and interior
-MODELS = {'m3': ('m3.scad', {}), 'm3_plain': ('m3.scad', {'twin_light': 0}), 'm2_even': ('m2.scad', {'car': 'even'}), 'm2_odd': ('m2.scad', {'car': 'odd'}), 'm2_bar': ('m2.scad', {'car': 'bar'})}
+MODELS = {'m3': ('m3.scad', {}), 'm3_round': ('m3.scad', {'light': 'round'}), 'm3_plain': ('m3.scad', {'light': 'none'}), 'm2_even': ('m2.scad', {'car': 'even'}), 'm2_odd': ('m2.scad', {'car': 'odd'}), 'm2_bar': ('m2.scad', {'car': 'bar'})}
 # STL: model, part in its source, and how many solids it should be
 PARTS = {p: ('m3', p, n) for p, n in {'assembled': 1, 'shell': 1, 'interior_front': 1, 'interior_rear_even': 1, 'interior_rear_odd_lav': 1, 'chassis_even': 1, 'chassis_odd_lav': 1, 'truck': 1, 'wheels': 6, 'wheels_hollow': 6, 'truck_metal': 1, 'wheels_metal': 4}.items()}
-PARTS['shell_no_headlight'] = ('m3_plain', 'shell', 1)                          # for cars as delivered, or for a round headlight
+PARTS |= {'shell_round_headlight': ('m3_round', 'shell', 1), 'shell_no_headlight': ('m3_plain', 'shell', 1)}             # Metro-North's; cars as delivered
 for c, lav in ('even', ''), ('odd', '_lav'), ('bar', ''):
-    PARTS |= {f'm2_shell_{c}': ('m2_' + c, 'shell', 1), f'm2_interior_front_{c}{lav}': ('m2_' + c, 'interior_front', 1), f'm2_interior_rear_{c}{lav}': ('m2_' + c, 'interior_rear_even', 1)}
-PARTS |= {'m2_chassis_even': ('m2_even', 'chassis_even', 1), 'm2_chassis_odd': ('m2_odd', 'chassis_even', 1), 'm2_pantograph': ('m2_even', 'pantograph', 2), 'm2_headlight': ('m2_even', 'headlight', 3),
+    MODELS[f'm2_{c}_plain'] = ('m2.scad', {'car': c, 'light': 'none'})
+    PARTS |= {f'm2_shell_{c}': ('m2_' + c, 'shell', 1), f'm2_shell_{c}_no_headlight': (f'm2_{c}_plain', 'shell', 1), f'm2_interior_front_{c}{lav}': ('m2_' + c, 'interior_front', 1), f'm2_interior_rear_{c}{lav}': ('m2_' + c, 'interior_rear_even', 1)}
+PARTS |= {'m2_chassis_even': ('m2_even', 'chassis_even', 1), 'm2_chassis_odd': ('m2_odd', 'chassis_even', 1), 'm2_pantograph': ('m2_even', 'pantograph', 2),
           'm2_assembled_even': ('m2_even', 'assembled', 1), 'm2_assembled_bar': ('m2_bar', 'assembled', 1)}
 BED = 256                                                        # mm
 IN = 25.4 / 87.1
@@ -42,12 +43,12 @@ CHECKS_M3 = ([('check_chassis', {}, True), ('check_insert', {}, True), ('check_i
           + [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False), ('check_swing', {'swing': [25]}, False), ('check_swing', {'swing': [12], 'gear': 'hollow', 'hub_out': 1}, False), ('check_halves', {'half_gap': .2}, False),
              ('check_axles', {'gear': 'r46', 'journal_d': 3}, False), ('check_glue', {'push': .1}, False), ('check_screws', {'head_d': 6.5}, False)])
 
-# The M2: every car's parts together and on their way in; the trucks under both kinds of chassis; pantograph and headlight on the shell
-CHECKS_M2 = {c: [(n, {}, True) for n in ('check_chassis', 'check_insert', 'check_interior', 'check_halves', 'check_screws', 'check_extras')] + [('check_lower', {'lower': z}, True) for z in LOWER] for c in ('m2_even', 'm2_odd', 'm2_bar')}
+# The M2: every car's parts together and on their way in; the trucks under both kinds of chassis; pantograph on the shell
+CHECKS_M2 = {c: [(n, {}, True) for n in ('check_chassis', 'check_insert', 'check_interior', 'check_halves', 'check_screws')] + [('check_lower', {'lower': z}, True) for z in LOWER] for c in ('m2_even', 'm2_odd', 'm2_bar')}
 for c in 'm2_even', 'm2_odd':
     CHECKS_M2[c] += ([('check_swing', {'swing': [a], 'gear': g}, True) for g in ('printed', 'hollow', 'r46', 'metal') for a in (-12, 0, 12)]
                      + [('check_swing', {'swing': [a], 'gear': 'flush', 'wheel_d': 10.5}, True) for a in (-12, 0, 12)])
-CHECKS_M2['m2_even'] += [('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_extras', {'push': .2}, False)]
+CHECKS_M2['m2_even'] += [('check_extras', {}, True), ('check_chassis', {'clr': -.1, 'fresh': 'chassis'}, False), ('check_extras', {'push': .2}, False)]
 CHECKS_M2['m2_bar'] += [('check_interior', {'yw': 15.2, 'fresh': 'interior'}, False)]
 CHECKS = [('m3', *c) for c in CHECKS_M3] + [(m, *c) for m, l in CHECKS_M2.items() for c in l]
 

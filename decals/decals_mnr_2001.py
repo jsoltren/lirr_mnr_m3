@@ -121,7 +121,7 @@ def guide(s, c, even, odd):
                            "The front has no number. The black round the front windows is paint.",
                            "The band B comes in three pieces per side; the long one has the number.",
                            "H goes on the glass of the doors. The blind ends are plain: no photo was found.",
-                           "The model has the LIRR's twin headlights. The M3A has a single round one.")):
+                           "The M3A has a single round headlight: print shell_round_headlight.")):
         note(c, x0 + 110*MM, y - 25*MM + i*3.9*MM, t, 7.5, i == 0, INK)
     c.show_page()
 

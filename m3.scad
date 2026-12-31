@@ -194,10 +194,22 @@ module roof_vents() intersection() {                                            
   body(.6);
   for (x=vents_x, k=[-1,1]) translate([s(x),k*s(48),s(146)]) cube([s(22),s(8),12], center=true);
 }
-twin_light = true;                                          // false: none, for cars as delivered, or to glue on the round one, stl/m2_headlight
-module headlight_mount_2d() if (twin_light) translate([0,s(z_sill)]) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[10,104],[-10,104],[-15.5,98]]*s(1));
-module headlight() if (twin_light) translate([s(.4),0,s(145.5)]) rotate([0,90,0]) linear_extrude(s(20)) rrect(s(11.5),s(18.5),s(2.5));          // two in one box      (m2.scad)
-module headlight_cuts() if (twin_light) for (k=[-1,1]) translate([s(.4)-e,k*s(4.3),s(145.5)]) rotate([0,90,0]) cylinder(d=s(7.4), h=.45);
+// Over the storm door. twin: two in one box, the LIRR's. round: one lamp, Metro-North's, also on the M2. none: cars as delivered [P]
+light = "twin";    // [twin, round, none]
+z_lamp = 147.5;  x_lens = -2.4;                             // the round one
+module headlight_mount_2d() if (light!="none") translate([0,s(z_sill)]) let(t = light=="twin" ? [10,104] : [7,106])
+  polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],t,[-t[0],t[1]],[-15.5,98]]*s(1));
+module headlight() {
+  if (light=="twin") translate([s(.4),0,s(145.5)]) rotate([0,90,0]) linear_extrude(s(20)) rrect(s(11.5),s(18.5),s(2.5));
+  if (light=="round") translate([s(x_lens),0,s(z_lamp)]) rotate([0,90,0]) {
+    hull() { cylinder(d=s(10.8), h=s(5)); translate([1.1,0,1.1]) cylinder(d=s(10.8), h=.3); }         // sloped below, to print without supports
+    translate([0,0,s(5)-.01]) cylinder(d1=s(10.8), d2=s(7), h=s(17));
+  }
+}
+module headlight_cuts() {
+  if (light=="twin") for (k=[-1,1]) translate([s(.4)-e,k*s(4.3),s(145.5)]) rotate([0,90,0]) cylinder(d=s(7.4), h=.45);
+  if (light=="round") translate([s(x_lens)-e,0,s(z_lamp)]) rotate([0,90,0]) cylinder(d=s(8), h=.45);
+}
 module on_roof() {}                                        // what stands on the roof                       (m2.scad)
 module front_trim() {
   intersection() {

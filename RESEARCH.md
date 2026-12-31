@@ -411,7 +411,8 @@ In `m3.scad` this is `above_2d()`, `above()`, `above_low()`, `drawn()` and `ligh
 - Only the part has to fit, 1.5 mm from the edge. **Its brim may be cut off** by the edge of the bed.
 - **Put the chassis over the purge lines,** at the front. It is printed on its floor, which the interior hides. The shell stands on its visible lower edge, so keep it clear.
 - Aim for 10.4 mm between big parts on the first layer: two 5 mm brims.
-- Give small parts with little contact a brim too, like the M2's headlights: one loose piece can spoil a 10 hour plate.
+- Give small parts with little contact a brim too, like the axles: one loose piece can spoil a 10 hour plate. Better still, build tiny parts into the big one: the M2's headlight was a part to glue on at first,
+  and is now part of the shell.
 - `plates/make_plates.py` can be taken over: change `PROJECTS`, `PLACES`, `CEILING` and `BLOCKS`. It stops if anything is too close. The angle came from trying every degree, pushing each part as far into its corner as it goes, and
   measuring the gap; the edge distance and the gap trade against each other as in the table above.
 
@@ -424,7 +425,8 @@ In `m3.scad` this is `above_2d()`, `above()`, `above_low()`, `drawn()` and `ligh
   compare with a shell that printed well.
 - Compare time and weight with supports turned off. The difference is what the supports cost.
 - **"Floating regions" names a part without supports whose first layers step out over nothing.** The M2's first headlight did: the front of its foot was curved like the cab and lay nearly flat on the bed, so the second to fourth layers
-  reached up to 1.1 mm past the ones below. Give such a part a flat face to lie on, and keep the curve for the side that is glued.
+  reached up to 1.1 mm past the ones below. Give such a part a flat face to lie on, or do away with it: the headlights are now part of the
+  shells, where they print upright. A lamp that sticks out needs a 45 degree slope below it.
 
 ## Wheelsets
 - NorthWest Short Line's catalog [7] is the only maker's list found with shaft sizes: 33"/110 wheelsets come with 3/32" or 2.0 mm shafts, and with

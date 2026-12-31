@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Writes the Bambu Studio projects: one X1C plate per car, everything for a car on its plate.
 
-    python3 plates/make_plates.py [M3 | M2 | both [settings.3mf]]
+    python3 plates/make_plates.py [M3 | M2 | both [round | none] [settings.3mf]]
 
-Writes M3_plates.3mf and M2_plates.3mf in this folder. settings.3mf: a project saved by Bambu Studio for the X1C, 0.4
+Writes M3_plates.3mf and M2_plates.3mf in this folder, with the shells that have the modern headlights: the LIRR's on the M3,
+Metro-North's on the M2. round (M3 only) or none: with the other shells, as M3_round_plates.3mf and so on. settings.3mf: a project saved by Bambu Studio for the X1C, 0.4
 nozzle, "0.12mm Fine" and Bambu PLA Basic, to take the printer, filament and process settings from; normally the project
 being replaced. Needs numpy. It stops if two parts, or a part and the edge, come too close.
 RESEARCH.md, "One plate per car", has the reasons for the numbers. The file format part is the R46 project's make_plate.py.
@@ -39,7 +40,6 @@ PLACES = {
     'axle':           (0,    [(206, 217), (191, 217), (206, 202), (220, 203)]),
     'pantograph deck':  (150, [(26.4, 34)]),
     'pantograph frame': (165, [(36, 45.5)]),
-    'headlights':     (0,    [(66, 24)]),
 }
 
 # The parts of the shell's ceiling, (from, to) along the car from the middle of the bed's diagonal: high ones, and low ones at the
@@ -105,10 +105,9 @@ def parts(shell, chassis, front, rear):
     out = [('shell', load(shell), SHELL, supports()), ('chassis', load(chassis), OUTER, None),
            ('interior front', load(front), OUTER, None), ('interior rear', load(rear), OUTER, None),
            ('truck', load('truck'), NONE, None), ('wheels', join(flat), NONE, None), ('axle', tall[0], OUTER, None)]
-    if shell == 'm2_shell_even':
+    if shell.startswith('m2_shell_even'):
         frame, deck = sorted(pieces(*load('m2_pantograph')), key=lambda m: np.ptp(m[0][:, 2]))
         out += [('pantograph deck', deck, NONE, None), ('pantograph frame', frame, NONE, None)]
-    if shell.startswith('m2'): out.append(('headlights', load('m2_headlight'), dict(OUTER, brim_width=3), None))
     return out
 
 # --- checks: how far apart the parts are
@@ -241,8 +240,11 @@ def write(cars, title, settings, out):
     print(out, Path(out).stat().st_size)
 
 if __name__ == '__main__':
-    which = sys.argv[1] if len(sys.argv) > 1 else 'both'
-    if which != 'both' and which not in PROJECTS: sys.exit(__doc__)
+    args = sys.argv[1:]
+    which = args.pop(0) if args else 'both'
+    light = args.pop(0) if args and args[0] in ('round', 'none') else ''
+    if which not in (*PROJECTS, 'both') or len(args) > 1 or light == 'round' and which != 'M3': sys.exit(__doc__)
     for p in PROJECTS if which == 'both' else [which]:
-        out = HERE / f'{p}_plates.3mf'
-        write(PROJECTS[p], f'{p}, HO scale', sys.argv[2] if len(sys.argv) > 2 else out, out)
+        cars = [(n, shell + (f"_{'no' if light == 'none' else light}_headlight" if light else ''), *rest) for n, shell, *rest in PROJECTS[p]]
+        usual = HERE / f'{p}_plates.3mf'
+        write(cars, f'{p}, HO scale', args[0] if args else usual, HERE / f'{p}_{light}_plates.3mf' if light else usual)

@@ -25,8 +25,9 @@ The M3 in its LIRR look of about 2001, next to its older sibling: the [NYC Subwa
 
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
-| `shell` | 1 | body with its ceiling and luggage racks built in, open windows | 296 long; 230 x 230 on the bed |
-| `shell_no_headlight` | 1 | instead of `shell`: for the LIRR's cars as delivered, and for Metro-North's M3A with the round headlight, `m2_headlight` | the same |
+| `shell` | 1 | body with its ceiling and luggage racks built in, open windows. With the LIRR's twin headlight | 296 long; 230 x 230 on the bed |
+| `shell_round_headlight` | 1 | instead of `shell`: Metro-North's M3A, with one round headlight | the same |
+| `shell_no_headlight` | 1 | instead of `shell`: cars as delivered, without a headlight. See [Which shell](#which-shell) | the same |
 | `interior_front` | 1 | front half of the interior, the same in every car: seats, partitions, both cabs | 144 x 29 |
 | `interior_rear_even` | 1 | even cars: rear half of the interior | 144 x 29 |
 | `interior_rear_odd_lav` | 1 | odd cars, instead of `interior_rear_even`: lavatory in the right rear corner | 144 x 29 |
@@ -45,6 +46,19 @@ knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
 ![Exploded view of the odd car: shell, the two halves of the interior, chassis and trucks](docs/exploded.jpg)
 
+### Which shell
+The headlight over the end door is part of the shell: nothing to glue on. The build plates have the modern ones, the first row for each car.
+
+| Car | Look | Shell |
+|---|---|---|
+| M3 | LIRR since the 1990s: twin headlight | `shell` |
+| | Metro-North's M3A since the late 1990s: round headlight | `shell_round_headlight` |
+| | either railroad as delivered, 1984-85: none | `shell_no_headlight` |
+| M2 | Metro-North, sets for 1983 and 2001: round headlight | `m2_shell_even`, `m2_shell_odd`, `m2_shell_bar` |
+| | as delivered, set for 1973: none | `m2_shell_even_no_headlight`, `m2_shell_odd_no_headlight`, `m2_shell_bar_no_headlight` |
+
+![The three fronts: LIRR with the twin headlight, Metro-North with the round one, and an LIRR car as delivered](docs/headlights.jpg)
+
 The pictures are computer renderings of the STLs, painted, with the decals on and clear sheet in the windows. Couplers are not shown.
 
 ## The M2 and its bar car
@@ -59,29 +73,18 @@ There are three cars. A pair is an even and an odd one; a bar car takes the plac
 | File in `stl/` | Even car | Odd car | Bar car |
 |---|---|---|---|
 | Shell | `m2_shell_even` | `m2_shell_odd` | `m2_shell_bar`: no middle windows on the right |
+| The same without a headlight, for 1973 | `m2_shell_even_no_headlight` | `m2_shell_odd_no_headlight` | `m2_shell_bar_no_headlight` |
 | Interior, front half | `m2_interior_front_even` | `m2_interior_front_odd_lav` | `m2_interior_front_bar` |
 | Interior, rear half | `m2_interior_rear_even` | `m2_interior_rear_odd_lav`: restroom | `m2_interior_rear_bar` |
 | Chassis | `m2_chassis_even` | `m2_chassis_odd` | `m2_chassis_odd` |
 | Pantograph, two pieces | `m2_pantograph` | - | - |
-| Headlight, three alike: use one | `m2_headlight` | `m2_headlight` | `m2_headlight` |
 | Trucks and wheels | `truck`, `wheels` or `wheels_hollow`, 2 of each | the same | the same |
 | Whole car in one piece, to look at | `m2_assembled_even` | - | `m2_assembled_bar` |
 
-- **Assembly** is as for the M3, with the same screws. Then add the [headlight](#headlight) and, on the even car, the [pantograph](#pantograph).
+- **Assembly** is as for the M3, with the same screws. Then the even car gets its [pantograph](#pantograph).
 - **Height:** the housing on the roof takes the car to 14' 9", 51.6 mm.
 
 ![The bar car's interior in front, an odd coach behind](docs/m2_interior.jpg)
-
-### Headlight
-**The three small curved triangles** with a round lamp, on the plate of every M2, are headlights. `m2_headlight` holds three alike because they are easy to lose: **use one, the other two are spares.**
-
-![The headlight on its way to the cab](docs/m2_headlight.jpg)
-
-1. Skip it for the first livery, 1973-83: the cars were built without one.
-2. Hold it with the lamp facing forward and the wide edge of the foot down. The back of the foot has the curve of the cab.
-3. Glue it to the front of the cab, in the middle, right above the end door. Nothing on the shell marks the place, so try it dry first.
-
-It also fits `shell_no_headlight`, for Metro-North's M3A.
 
 ### Pantograph
 Only the even car has one. It is modeled folded down and does not move. `m2_pantograph` prints as two pieces: the **deck**, a plate with four insulators, and the **frame**, the flat arms with the head.
@@ -106,8 +109,8 @@ railroad in the country when they stopped running on May 9, 2014. The model has 
 profiles for the 0.4 mm nozzle.
 
 ### The quick way: one plate per car
-Two Bambu Studio projects have everything placed and set up, one plate for each car: the shell, the chassis, both halves of the interior, two `truck` and two sets of `wheels_hollow`. The M2s also get
-their headlights, the even one its pantograph. You add screws, couplers and glazing.
+Two Bambu Studio projects have everything placed and set up, one plate for each car: the shell, the chassis, both halves of the interior, two `truck` and two sets of `wheels_hollow`. The M2 even car
+also gets its pantograph. You add screws, couplers and glazing.
 
 | Project in `plates/` | Plate | Time | Plastic |
 |---|---|---|---|
@@ -126,13 +129,11 @@ their headlights, the even one its pantograph. You add screws, couplers and glaz
 
 - **Brims are cut off at the edge of the bed** at the ends of the shell and the chassis. That is fine.
 - **The chassis lies over the printer's purge lines** at the front right. That is fine too: it is the top of the floor, which the interior covers.
-- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shell; 5 mm brims, outer for the chassis, interior and axles, outer and inner for the shell, 3 mm for the
-  headlights.
+- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shell; 5 mm brims, outer for the chassis, interior and axles, outer and inner for the shell.
 - **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under the four screw blocks in the doorways. The type is "tree (manual)", which supports only what is marked. The marks are
   the part "where to support" inside each shell, a support enforcer. Do not change the type to "tree (auto)": it fills the whole shell with supports, for about 1.5 h and 10 g more.
-- For a car without the twin headlight, `shell_no_headlight` can take the place of the M3's shell: see `PROJECTS` in `plates/make_plates.py`, which rebuilds both files from the STLs.
-- **"Floating regions" on an M2 plate?** The headlights of the first version of `M2_plates.3mf`, up to December 31, 2026, gave this warning: their curved front lay badly on the bed. Take the current file. Headlights already printed can be
-  used if they look clean.
+- **The shells on the plates have the modern headlights:** the LIRR's twin on the M3, Metro-North's round one on the M2. `python3 plates/make_plates.py M3 round`, `M3 none` or `M2 none` writes a project
+  with one of the [other shells](#which-shell), such as `plates/M3_round_plates.3mf`.
 - These files slice without warnings but have not been printed yet, nor has the simplified ceiling. We have printed a whole M3 on one plate, laid out by hand, with the earlier ceiling. One failed part can spoil the whole plate, so try a truck and a set of
   wheels first.
 
@@ -147,14 +148,13 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile (0.4 mm nozzle) | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (manual): a line down the middle, see below | 4.6 h | 70 g |
+| `shell`, `shell_round_headlight` or `shell_no_headlight` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (manual): a line down the middle, see below | 4.6 h | 70 g |
 | `interior_front`, `interior_rear_even` or `interior_rear_odd_lav`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
 | `chassis_even` or `chassis_odd_lav` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
-| `m2_shell_even`, `m2_shell_odd` or `m2_shell_bar` | as `shell` | as `shell` | 4.9 h | 79 g |
+| `m2_shell_even`, `m2_shell_odd` or `m2_shell_bar`, with or without headlight | as `shell` | as `shell` | 4.9 h | 79 g |
 | the six `m2_interior_...`, each | as `interior_front` | none | 1.1 to 1.8 h | 17 to 19 g |
 | `m2_chassis_even` or `m2_chassis_odd` | as `chassis_even` | none | 1.4 h | 37 g |
 | `m2_pantograph` | 0.12mm Fine | none | 14 min | 1.5 g |
-| `m2_headlight` | 0.12mm Fine; lenses down, as it lies | none | 9 min | 0.5 g |
 | `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
 | `wheels_hollow`, each | 0.12mm Fine | none; add an outer brim for the two axles | 16 min | 1.5 g |

@@ -142,7 +142,7 @@ def guide(s, c, even, odd):
                            "The logo C reads the same way on both sides: disc at the left.", "H also goes low on the door windows.",
                            f"Q was seen on one even car, on the right side behind the first door: only there on {even}.",
                            "The blind ends are left plain: no photo of them was found.",
-                           "The model has the LIRR's twin headlights. The M3A has a single round one, as drawn here.")):
+                           "The M3A has a single round headlight: print shell_round_headlight.")):
         note(c, x0 + 62*MM, y - 27*MM + i*3.9*MM, t, 7.5, col=INK)
     c.show_page()
 
