@@ -3,14 +3,15 @@
 
     python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, front, liveries, exploded, interior, truck, family, and of the M2: m2, m2_liveries, m2_interior (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
+Pictures: train, front, liveries, exploded, interior, truck, family, and of the M2: m2, m2_liveries, m2_interior,
+m2_pantograph, m2_pantograph_on, m2_headlight (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
 family also needs the R46 project, https://github.com/jsoltren/nyc_subway_r46, in ../r46 or in the folder $R46.
 --draft: half size and quick, into the folder $DRAFTS or the current one.
 The script runs twice: under Python it draws the paint and decals as textures, then Blender runs it again to render. After the R46's docs/pictures.py.
 """
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "front", "liveries", "exploded", "interior", "truck", "family", "m2", "m2_liveries", "m2_interior")
+PICTURES = ("train", "front", "liveries", "exploded", "interior", "truck", "family", "m2", "m2_liveries", "m2_interior", "m2_pantograph", "m2_pantograph_on", "m2_headlight")
 R46 = os.path.abspath(os.environ.get("R46", os.path.join(ROOT, "..", "r46")))
 K = 9                                            # texture pixels per prototype inch
 SCALE, L, JOINT = 87.1, 1002, 20.5
@@ -88,12 +89,13 @@ def prepare(tmp):
     glass = "difference() { body(-.9); body(-1.05); translate([-20,-50,0]) cube([400,100,s(83)]); translate([-20,-50,s(134)]) cube([400,100,50]); translate([s(Lb)-1,-50,0]) cube([9,100,99]); }"
     loose = lambda k, what: f"translate([0,{k}*7.2,0]) rotate([{-90*k},0,0]) {{ {what} }}"
     jobs = []
-    for name, what in (("wheelset", "wheelset();"), ("lamp", "lamp_part();"), ("pantograph", "translate([0,0,s(z_pad)]) pan_deck(); translate([0,0,s(z_ins)]) pan_frame();"), ("glass", glass), ("rod", "rotate([90,0,0]) translate([0,0,-wheel_gap/2]) hollow_axle();"),
+    for name, what in (("wheelset", "wheelset();"), ("lamp", "lamp_part();"), ("pantograph", "translate([0,0,s(z_pad)]) pan_deck(); translate([0,0,s(z_ins)]) pan_frame();"), ("deck", "translate([0,0,s(z_pad)]) pan_deck();"), ("frame", "translate([0,0,s(z_ins)]) pan_frame();"),
+                       ("glass", glass), ("rod", "rotate([90,0,0]) translate([0,0,-wheel_gap/2]) hollow_axle();"),
                        ("disks", "".join(loose(k, "translate([0,0,4]) hollow_wheel();") for k in (-1, 1))),
                        ("screws", "".join(loose(k, "translate([0,0,10]) difference() { union() { cylinder(d=2, h=6); translate([0,0,5.99]) cylinder(d1=5, d2=4.2, h=1.7); }"
                                                    " for (a=[0,90]) rotate(a) translate([-1.3,-.3,6.9]) cube([2.6,.6,2]); }") for k in (-1, 1)))):
         f = os.path.join(tmp, name + ".scad")
-        open(f, "w").write(f'include <{ROOT}/{"m2" if name in ("lamp", "pantograph") else "m3"}.scad>\npart="none";\n{what}\n'); jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
+        open(f, "w").write(f'include <{ROOT}/{"m2" if name in ("lamp", "pantograph", "deck", "frame") else "m3"}.scad>\npart="none";\n{what}\n'); jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
     if any([j.wait() for j in jobs]): sys.exit("OpenSCAD failed")
 
 def main():
@@ -172,7 +174,7 @@ def render(tmp, draft, cpu, names):
         if piece == "shell": return f"m2_shell_{'bar' if num == 8657 else 'odd' if num % 2 else 'even'}.stl" if m2(kind) else "shell_no_headlight.stl" if kind in NO_TWIN else "shell.stl"
         if m2(kind): return f"m2_{piece}_{'odd' if num % 2 else 'even'}.stl" if piece == "chassis" else f"m2_{piece}_{'bar' if num == 8657 else 'odd_lav' if num % 2 else 'even'}.stl"
         return "interior_front.stl" if piece == "interior_front" else f"{piece}_{'odd_lav' if num % 2 else 'even'}.stl"
-    def shell(kind, num, **where):
+    def shell(kind, num, panto=True, light=True, **where):
         o, v = load(os.path.join(STL, which(kind, num, "shell"))); v = straight(v); v[:, 2] += s(40); p, n, m = faces(o, v); me = o.data; tag = f"{kind}{num}"
         me.materials.clear(); cab = m[:, 0] < JOINT - .3
         for k in (-1, 1): me.materials.append(painted(f"side{tag}{k}", BARE, f"side_{tag}{k:+d}", .45))
@@ -184,8 +186,8 @@ def render(tmp, draft, cpu, names):
         front = np.stack([(HS - np.sign(p[..., 1])*way)/(2*HS), (p[..., 2]-Z0)/(Z1-Z0)], 2)
         front[(n[:, 0]*(m[:, 0]-40) + n[:, 1]*m[:, 1] <= 0) | (np.abs(n[:, 2]) > .8)] = -5
         uv[cab] = front[cab]; me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where)
-        if kind in ONE_LAMP: part(os.path.join(tmp, "lamp.stl"), STEEL, **where)
-        if m2(kind) and num % 2 == 0: part(os.path.join(tmp, "pantograph.stl"), PANTO, **where)
+        if light and kind in ONE_LAMP: part(os.path.join(tmp, "lamp.stl"), STEEL, **where)
+        if panto and m2(kind) and num % 2 == 0: part(os.path.join(tmp, "pantograph.stl"), PANTO, **where)
         o, v = load(os.path.join(tmp, "glass.stl")); p, n, m = faces(o, v); uv, far = side_uv(p, n, m); me = o.data; me.materials.clear()
         for k in (-1, 1): me.materials.append(glazing(f"glass{tag}{k}", f"glass_{tag}{k:+d}"))
         me.polygons.foreach_set("material_index", far.astype(np.int32)); me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where)
@@ -230,6 +232,20 @@ def render(tmp, draft, cpu, names):
     def floor(z):
         bpy.ops.mesh.primitive_plane_add(size=900, location=(0, 0, U*z)); bpy.context.object.data.materials.append(material("floor", (.86, .87, .88), .7))
 
+    def flat(name, rgb):                         # a color that takes no shadow, for labels and guide lines
+        m = bpy.data.materials.get(name)
+        if not m:
+            m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (*rgb, 1)
+            t.links.new(e.outputs[0], t.nodes["Material Output"].inputs["Surface"])
+        return m
+    def label(text, x, y, eye, aim, lens, w, h, size=.03):       # x, y: where it starts in the picture, 0 to 1 from the top left; size in picture widths
+        q = (Vector(aim)-Vector(eye)).to_track_quat("-Z", "Y"); wide = 36/lens*20        # it stands 20 mm before the camera, in front of everything
+        c = bpy.data.curves.new("label", "FONT"); c.body = text; c.size = U*size*wide; c.align_y = "CENTER"; o = bpy.data.objects.new("label", c); bpy.context.scene.collection.objects.link(o)
+        o.location = U*(Vector(eye) + q @ Vector(((x-.5)*wide, (.5-y)*wide*h/w, -20))); o.rotation_euler = q.to_euler(); c.materials.append(flat("ink", (.01, .01, .012)))
+    def line(a, b, name, rgb, d=.22):
+        a, b = Vector(a)*U, Vector(b)*U; bpy.ops.mesh.primitive_cylinder_add(radius=U*d/2, depth=(b-a).length, location=(a+b)/2, rotation=(b-a).to_track_quat("Z", "Y").to_euler())
+        bpy.context.object.data.materials.append(flat(name, rgb))
+
     def shoot(name, eye, aim, lens, w, h, sun=(-.45, -.75, .75)):
         sc = bpy.context.scene; cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
         cam.location = [U*v for v in eye]; cam.rotation_euler = (Vector(aim)-Vector(eye)).to_track_quat("-Z", "Y").to_euler()
@@ -267,6 +283,20 @@ def render(tmp, draft, cpu, names):
             shoot(name, (-150, -255, 128), (126, 0, 14), 46, 2000, 960)
         elif name == "m2_interior":              # bar car in front, coach behind
             inside(8707, kind="m2_2001_ct", at=(0, 25, 0)); inside(8657, kind="m2_1983_ct", at=(0, -25, 0)); floor(s(48)-.8); shoot(name, (80, -285, 330), (146, 0, 14), 48, 2000, 900)
+        elif name == "m2_pantograph":            # how its two pieces go on; the colors are only to tell them apart
+            eye, aim = (352, -104, 128), (262, 0, 60); up, top = 13, 27; shell("m2_2001_ct", 8706, panto=False)
+            part(os.path.join(tmp, "deck.stl"), material("deck", (.12, .25, .45), .5), at=(0, 0, up)); part(os.path.join(tmp, "frame.stl"), material("frame", (.55, .09, .05), .5), at=(0, 0, top))
+            for x in (846, 981): line((s(x), 0, 46.8), (s(x), 0, 46.1 + up), "guide", (.9, .45, .02))
+            for x in (854, 910):
+                for y in (-15, 15): line((s(x), s(y), 51 + up), (s(x), s(y), 50.2 + top), "guide", (.9, .45, .02))
+            for text, x, y in (("head: toward the middle of the car", .10, .10), ("frame", .75, .32), ("deck", .81, .59), ("two pins", .80, .73), ("four pegs", .19, .36)): label(text, x, y, eye, aim, 62, 1600, 1200)
+            shoot(name, eye, aim, 62, 1600, 1200)
+        elif name == "m2_pantograph_on":
+            shell("m2_2001_ct", 8706); under(8706, "m2_2001_ct"); trucks(); track(-150, 450); floor(-4); shoot(name, (372, -96, 112), (262, 0, 42), 62, 1600, 1000)
+        elif name == "m2_headlight":             # on its way to the cab
+            eye, aim = (-92, -58, 74), (-5, -3, 36); shell("m2_2001_ct", 8707, light=False); red = material("lamp", (.55, .09, .05), .5); floor(0)
+            part(os.path.join(tmp, "lamp.stl"), red, at=(-13, 0, 0)); line((-9.5, 0, s(143)), (1, 0, s(143)), "guide", (.9, .45, .02))
+            shoot(name, eye, aim, 70, 1400, 1100)
         elif name == "family":                   # with the R46 on the next track; the M3s as in 2001
             car("lirr01", 9821, at=(0, -26, 0)); car("lirr01", 9822, at=(2*s(L + 8.7) + 1, -26, 0), turned=True)
             subway("A", 6194, -48, 26); subway("B", 6195, s(896.5) - 45, 26)

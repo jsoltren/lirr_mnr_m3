@@ -95,13 +95,13 @@ module pan_frame() difference() {
 module pantograph() { translate([-s(pan_x[0]),0,0]) pan_deck();  translate([-s(pan_x[0])+2,21,0]) pan_frame(); }
 
 // ---- Headlight: a round lamp on a curved foot over the storm door [P] ----
-z_lamp = 147.5;  x_lens = -2.4;
+z_lamp = 147.5;  x_lens = -2.4;  foot_t = 2.2;
 module lamp_part() difference() {
   union() {
     translate([s(x_lens),0,s(z_lamp)]) rotate([0,90,0]) { cylinder(d=s(10.8), h=s(5)); translate([0,0,s(5)-.01]) cylinder(d1=s(10.8), d2=s(7), h=s(17)); }
-    intersection() {
-      body(.7);
-      on_front() translate([0,s(z_sill)]) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[7,106],[-7,106],[-15.5,98]]*s(1));
+    difference() {                                         // flat in front, to print lens down without supports; the back takes the curve of the cab
+      translate([s(x_lens),0,s(z_sill)]) rotate([90,0,90]) linear_extrude(foot_t) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[7,106],[-7,106],[-15.5,98]]*s(1));
+      translate([s(x_lens)-1,0,s(z_lamp)]) rotate([0,90,0]) difference() { cylinder(d=s(10.8)+1, h=1.3); cylinder(d=s(10.8), h=4, center=true); }        // a groove sets off the lamp
     }
   }
   body(.03);

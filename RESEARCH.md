@@ -418,10 +418,13 @@ In `m3.scad` this is `above_2d()`, `above()`, `above_low()`, `drawn()` and `ligh
 ### Checking it
 - Slice from the command line, a minute per project:
   `flatpak run --filesystem=home com.bambulab.BambuStudio --slice 0 --outputdir OUT --export-3mf sliced.3mf project.3mf`.
+  With `--debug 2` it also prints the warnings that its window shows: look for "slicing warnings". They are **not** in the sliced file, and the return code is 0 all the same.
   Start two of these at least 3 seconds apart: in the same second they share a temporary folder and one fails with "can not be parsed". Look at the return code, as an old result may still be there.
 - `python3 tools/check_gcode.py OUT/sliced.3mf 1 first.png` lists the bridges over 10 mm by layer, weighs the supports and draws the first layer. Lines that lean out along a wall, over windows and under racks, are in the list too:
   compare with a shell that printed well.
 - Compare time and weight with supports turned off. The difference is what the supports cost.
+- **"Floating regions" names a part without supports whose first layers step out over nothing.** The M2's first headlight did: the front of its foot was curved like the cab and lay nearly flat on the bed, so the second to fourth layers
+  reached up to 1.1 mm past the ones below. Give such a part a flat face to lie on, and keep the curve for the side that is glued.
 
 ## Wheelsets
 - NorthWest Short Line's catalog [7] is the only maker's list found with shaft sizes: 33"/110 wheelsets come with 3/32" or 2.0 mm shafts, and with

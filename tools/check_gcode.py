@@ -6,6 +6,7 @@
 sliced.3mf: a project with its G-code inside, from Bambu Studio's "Export plate sliced file" or from its command line (RESEARCH.md,
 "Lessons for the next car"). For each layer with lines that run more than LONG mm with nothing under them it prints how many there are, how long the
 longest is and where on the bed. Those are bridges: up to 10 mm is what we allow. Lines over sparse infill do not count, as they rest on it every few mm.
+It does not know Bambu Studio's own warnings, such as "floating regions": those are only in its window, or in its output with --debug 2.
 The picture shows the first layer: parts blue, brims green, supports orange. Written for the X1C with the 0.12 mm profile. Needs numpy and Pillow.
 """
 import re, sys, zipfile
@@ -77,7 +78,7 @@ def main(path, plate='1', png=None):
             if b: print(f'z {z:6.2f}: {len(b):4d} lines, longest {b[0][0]:.1f} mm, at x {b[0][1]:.0f} y {b[0][2]:.0f}')
         grams += sum(w * max(z - last, .08) * 1.26e-3 * hypot(q[0] - p[0], q[1] - p[1]) for f, w, ps in lines if 'upport' in f for p, q in zip(ps, ps[1:]))
         before = [(z, draw(lines))] + before[:2]; last = z
-    print(f"plate {plate}: {get('prediction') / 3600:.1f} h, {get('weight'):.0f} g, of it supports about {grams:.0f} g; warnings: {re.findall('<warning[^>]*>', info) or 'none'}")
+    print(f"plate {plate}: {get('prediction') / 3600:.1f} h, {get('weight'):.0f} g, of it supports about {grams:.0f} g")
     if png:
         im = Image.new('RGB', (N, N), 'white'); d = ImageDraw.Draw(im); d.rectangle([10, 10, N - 10, N - 10], outline='black')
         for f, w, p in layers[0][1]:

@@ -63,15 +63,40 @@ There are three cars. A pair is an even and an odd one; a bar car takes the plac
 | Interior, rear half | `m2_interior_rear_even` | `m2_interior_rear_odd_lav`: restroom | `m2_interior_rear_bar` |
 | Chassis | `m2_chassis_even` | `m2_chassis_odd` | `m2_chassis_odd` |
 | Pantograph, two pieces | `m2_pantograph` | - | - |
-| Headlight | `m2_headlight` | `m2_headlight` | `m2_headlight` |
+| Headlight, three alike: use one | `m2_headlight` | `m2_headlight` | `m2_headlight` |
 | Trucks and wheels | `truck`, `wheels` or `wheels_hollow`, 2 of each | the same | the same |
 | Whole car in one piece, to look at | `m2_assembled_even` | - | `m2_assembled_bar` |
 
-- **Assembly** is as for the M3, with the same screws. Then the deck of the pantograph goes on the two pins on the roof and its frame on the four pegs of the insulators, with a little glue. It is folded down.
-- **Headlight:** the cars came without one over the door. `m2_headlight` has three: one to glue on for any livery after the first, and spares. It also fits `shell_no_headlight`.
+- **Assembly** is as for the M3, with the same screws. Then add the [headlight](#headlight) and, on the even car, the [pantograph](#pantograph).
 - **Height:** the housing on the roof takes the car to 14' 9", 51.6 mm.
 
 ![The bar car's interior in front, an odd coach behind](docs/m2_interior.jpg)
+
+### Headlight
+**The three small curved triangles** with a round lamp, on the plate of every M2, are headlights. `m2_headlight` holds three alike because they are easy to lose: **use one, the other two are spares.**
+
+![The headlight on its way to the cab](docs/m2_headlight.jpg)
+
+1. Skip it for the first livery, 1973-83: the cars were built without one.
+2. Hold it with the lamp facing forward and the wide edge of the foot down. The back of the foot has the curve of the cab.
+3. Glue it to the front of the cab, in the middle, right above the end door. Nothing on the shell marks the place, so try it dry first.
+
+It also fits `shell_no_headlight`, for Metro-North's M3A.
+
+### Pantograph
+Only the even car has one. It is modeled folded down and does not move. `m2_pantograph` prints as two pieces: the **deck**, a plate with four insulators, and the **frame**, the flat arms with the head.
+The colors in the first picture are only to tell them apart.
+
+![The frame goes on the four pegs of the deck, and the deck on two pins on the roof](docs/m2_pantograph.jpg)
+
+1. Take both pieces off the bed when it is cold. Push the frame off from several sides, not by its thin arms. Clean strings off the four pegs.
+2. Paint the pieces now, if you want to, but keep paint off the pegs and out of the holes.
+3. **Try the deck on the roof without glue.** It goes at the end of the car away from the cab, with its two holes over the two pins. **The insulators go toward the middle of the car.** It also fits the wrong way round, so look at the picture.
+4. **Try the frame on the four pegs,** flat side down and with the head, its wide end, toward the middle of the car. Turned round it hits the housing on the roof; upside down it does not sit flat.
+5. If something is tight, open the holes a little: they are drawn 1.25 mm for pegs of 1.0 mm in the frame, and 1.9 mm for pins of 1.6 mm in the deck. Do not force the pegs, as they snap easily.
+6. Glue the deck to the roof with a few small drops. Then put a very small drop on each peg and set the frame on. Press it down until it rests on all four insulators.
+
+![The pantograph in place](docs/m2_pantograph_on.jpg)
 
 **The bar car:** 20 were built in 1974, ten for each owner, all with odd numbers: 8601-8619 (MTA, made into coaches in the 1980s) and 8651-8669 (Connecticut). They were the last bar cars on any commuter
 railroad in the country when they stopped running on May 9, 2014. The model has the 30 ft bar with its shelves and picture on the right side, counters along the walls, and a lounge with benches at each end.
@@ -106,6 +131,8 @@ their headlights, the even one its pantograph. You add screws, couplers and glaz
 - **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under the four screw blocks in the doorways. The type is "tree (manual)", which supports only what is marked. The marks are
   the part "where to support" inside each shell, a support enforcer. Do not change the type to "tree (auto)": it fills the whole shell with supports, for about 1.5 h and 10 g more.
 - For a car without the twin headlight, `shell_no_headlight` can take the place of the M3's shell: see `PROJECTS` in `plates/make_plates.py`, which rebuilds both files from the STLs.
+- **"Floating regions" on an M2 plate?** The headlights of the first version of `M2_plates.3mf`, up to December 31, 2026, gave this warning: their curved front lay badly on the bed. Take the current file. Headlights already printed can be
+  used if they look clean.
 - These files slice without warnings but have not been printed yet, nor has the simplified ceiling. We have printed a whole M3 on one plate, laid out by hand, with the earlier ceiling. One failed part can spoil the whole plate, so try a truck and a set of
   wheels first.
 
