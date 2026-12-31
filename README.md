@@ -86,11 +86,11 @@ their headlights, the even one its pantograph. You add screws, couplers and glaz
 
 | Project in `plates/` | Plate | Time | Plastic |
 |---|---|---|---|
-| `M3_plates.3mf` | 1, even car | 11.5 h | 150 g |
-| | 2, odd car | 11.5 h | 150 g |
-| `M2_plates.3mf` | 1, even car with pantograph | 12.0 h | 164 g |
-| | 2, odd car with restroom | 12.0 h | 163 g |
-| | 3, bar car | 10.4 h | 159 g |
+| `M3_plates.3mf` | 1, even car | 9.8 h | 140 g |
+| | 2, odd car | 9.9 h | 141 g |
+| `M2_plates.3mf` | 1, even car with pantograph | 10.3 h | 154 g |
+| | 2, odd car with restroom | 10.3 h | 154 g |
+| | 3, bar car | 8.8 h | 149 g |
 
 ![First layer of the M2 even car's plate, from the sliced file](docs/plate.png)
 
@@ -102,10 +102,11 @@ their headlights, the even one its pantograph. You add screws, couplers and glaz
 - **Brims are cut off at the edge of the bed** at the ends of the shell and the chassis. That is fine.
 - **The chassis lies over the printer's purge lines** at the front right. That is fine too: it is the top of the floor, which the interior covers.
 - Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shell; 5 mm brims, outer for the chassis, interior and axles, outer and inner for the shell, 3 mm for the
-  headlights. Supports for the shell only: tree, on build plate only, "Support critical regions only", plus a strip down the middle of the ceiling. That strip is the part "middle support" inside the
-  shell, a support enforcer; if you change it, keep it off the steps in the ceiling.
+  headlights.
+- **Supports: a single line down the middle of the shell's ceiling,** 6 mm wide, and a little under the four screw blocks in the doorways. The type is "tree (manual)", which supports only what is marked. The marks are
+  the part "where to support" inside each shell, a support enforcer. Do not change the type to "tree (auto)": it fills the whole shell with supports, for about 1.5 h and 10 g more.
 - For a car without the twin headlight, `shell_no_headlight` can take the place of the M3's shell: see `PROJECTS` in `plates/make_plates.py`, which rebuilds both files from the STLs.
-- These files slice without warnings but have not been printed yet. We have printed a whole M3 on one plate, laid out by hand. One failed part can spoil the whole plate, so try a truck and a set of
+- These files slice without warnings but have not been printed yet, nor has the simplified ceiling. We have printed a whole M3 on one plate, laid out by hand, with the earlier ceiling. One failed part can spoil the whole plate, so try a truck and a set of
   wheels first.
 
 ### Part by part
@@ -119,10 +120,10 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 
 | Part | Profile (0.4 mm nozzle) | Supports | Time | Plastic |
 |---|---|---|---|---|
-| `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
+| `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (manual): a line down the middle, see below | 4.6 h | 70 g |
 | `interior_front`, `interior_rear_even` or `interior_rear_odd_lav`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
 | `chassis_even` or `chassis_odd_lav` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
-| `m2_shell_even`, `m2_shell_odd` or `m2_shell_bar` | as `shell` | as `shell` | 7.0 h | 92 g |
+| `m2_shell_even`, `m2_shell_odd` or `m2_shell_bar` | as `shell` | as `shell` | 4.9 h | 79 g |
 | the six `m2_interior_...`, each | as `interior_front` | none | 1.1 to 1.8 h | 17 to 19 g |
 | `m2_chassis_even` or `m2_chassis_odd` | as `chassis_even` | none | 1.4 h | 37 g |
 | `m2_pantograph` | 0.12mm Fine | none | 14 min | 1.5 g |
@@ -132,15 +133,19 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 | `wheels_hollow`, each | 0.12mm Fine | none; add an outer brim for the two axles | 16 min | 1.5 g |
 | `truck_metal`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels_metal`, each | 0.12mm Fine, Arachne | none; add an outer brim | 13 min | 0.7 g |
-| `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 10.8 h | 163 g |
+| `assembled` | 0.16mm Optimal; turn it 45 degrees | Tree (auto), build plate only **off**, "Support critical regions only" | 9.3 h | 150 g |
 
-- **The shell needs supports down the middle.** The middle of its ceiling hangs lower than the sides, as on the real car, so it starts in mid-air.
-  Supports also go under the four screw blocks in the doorways: scrape those flat, the chassis seats there. The luggage racks need none.
-  With "Support critical regions only" it takes 6.0 h, but the rounded sides of the ceiling get less support.
+- **The shell needs one line of supports down the middle of its ceiling,** and a little under the four screw blocks in the doorways: scrape those flat, the chassis seats there. To print a shell by itself, open the
+  project in `plates/`, where the line is set up, and delete everything else from its plate. The rest of the ceiling holds itself up: the sides rise at 30 degrees and the flat middle bridges 7 to 9 mm to the line. With
+  no supports at all it bridges 20 to 24 mm.
+- **Shells and interiors from before December 31, 2026** had another ceiling, which needed far more support. The new interiors fit the old shells. The old interiors do not fit the new shells: the upper corners of
+  their partitions are in the way.
 - Print one truck and one set of wheels first, to see whether the axles snap in and turn. If they fall out, raise `clip_grip` in `m3.scad` by .04 at a time;
   if they are hard to push in, file the mouths of the clips a little, and lower it for the next print. It does not change how freely they turn.
 - **The M2's parts print the same way** as their M3 counterparts. The housing on the roof is part of the shell and needs no supports of its own.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
+- **Designing another car?** What we learned about ceilings, supports and plates is in RESEARCH.md, [Lessons for the next car](RESEARCH.md#lessons-for-the-next-car).
+  `tools/check_gcode.py` lists the long bridges in a sliced plate and weighs its supports.
 
 ## Putting it together
 1. **Wheels.** Screw or glue the printed wheelsets together, or choose bought ones: see "Wheels".
@@ -161,7 +166,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 - **Wheelchair space:** a photo of one LIRR car shows no seats in front of the second door on the right side. It is probably the even cars: both even cars
   in the photos have a wheelchair sign outside at that door, and neither odd one does. Still an option, not in `interior_rear_even.stl`:
   `openscad -o interior_rear_even.stl -D 'part="interior_rear_even"' -D chair_space=true m3.scad`
-- The ceiling follows photos: a flat panel with lights across it between round coves, lower at the doors, ribbed grilles, luggage racks.
+- The ceiling follows photos in its heights, lower at the doors and in the cab, and in the places of its lights, which are drawn as fine lines. Its shape is simplified to print with little support.
 
 ## Chassis
 Trucks, steps, resistor grids, motor blower, motor air duct and the low box at the left rear are the same on both cars. Between the grids and the rear truck they differ:

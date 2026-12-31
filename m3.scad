@@ -254,42 +254,26 @@ module mounts() {
   }
 }
 module screw_holes() for (d=doors, k=[-1,1]) translate([s(d),k*y_scr,zf-e]) cylinder(d=screw_pilot, h=z_cb+screw_l-zf+.4);
-// Ceiling, from photos of 9807, 9837 and M1 9547 (RESEARCH.md): a flat panel down the middle with lights across it, hanging a little
-// below round coves that come down to the luggage racks. Lower and flat from one door pocket to the other; flat in the cab.
-// Solid from here up to the roof. The panel starts in mid-air: print the shell with supports down the middle.
-z_pan  = 138;  y_pan = 30;           // underside and half width of the panel          [P]
-z_cov  = 141.3;  y_cov = 34;         // top of the coves, where the slanted edge of the panel meets them  [P]
-r_cov  = 17;  y_wal = 55.2;          // radius of the coves; where they end, just inside the shell wall   [P]
-z_vest = 130.5;  x_vest = 64;        // lower ceiling at the doors: height, and how far to each side      [P]
-z_cabc = 130.5;
+// Ceiling, from photos of 9807, 9837 and M1 9547 (RESEARCH.md), simplified to print with a single line of supports down the middle: flat in the
+// middle, sides that rise 30 degrees from the walls, and nothing that hangs lower than what is beside it. Lower from one door pocket to the other, and
+// in the cab. Solid from here up to the roof.
+z_pan  = 138;    y_pan  = 34;        // the high ceiling between the doors: height, and half width of the flat middle           [P]
+z_vest = 130.5;  y_vest = 42;        // the lower one at the doors and in the cab: the sides end just above the door windows     [P]
+x_vest = 64;                         // how far it goes to each side of a door                                                  [P]
+rise   = 30;                         // slope of the sides, degrees: each layer carries half of the next
 cab_x  = 50;                         // back of the cab
 bays   = [[cab_x,doors[0]-x_vest], [doors[0]+x_vest,doors[1]-x_vest], [doors[1]+x_vest,Lb]];   // with the high ceiling
-lamps  = concat([for (i=[0:2]) 87.5+33.7*i], [for (i=[0:10]) 337.5+33.7*i], [for (i=[0:2]) 861.5+33.7*i]);
-seams  = [115.5, 366, 422, 478, 534, 590, 646, 875];                // joints of the cove panels
-lamp_d = .36;                        // depth of the lights, mm: three layers
-flat_x = concat([[-20,cab_x,z_cabc]], [for (d=doors) [d-x_vest,d+x_vest,z_vest]]);
-cove_h = concat([[y_pan,z_pan],[y_cov,z_cov]], [for (a=[90:-6:0]) [y_wal-r_cov+r_cov*cos(a), z_cov-r_cov+r_cov*sin(a)]]);
-module above_2d(up=0) translate([0,up]) scale(s(1))
-  polygon(concat([[70,170],[-70,170]], [[-70,z_cov-r_cov]], [for (i=[0:len(cove_h)-1]) let(p=cove_h[len(cove_h)-1-i]) [-p[0],p[1]]], cove_h, [[70,z_cov-r_cov]]));
+lows   = concat([[-20,cab_x]], [for (d=doors) [d-x_vest,d+x_vest]]);
+lamps  = concat([for (i=[0:2]) 87.5+33.7*i], [for (i=[0:10]) 337.5+33.7*i], [for (i=[0:2]) 861.5+33.7*i], [964,985]);
+module above_2d(z, y, up=0) translate([0,up]) scale(s(1)) let(w=70, zw=z-(w-y)*tan(rise)) polygon([[w,170],[-w,170],[-w,zw],[-y,z],[y,z],[w,zw]]);
 module along(x) translate([s(x[0]),0,0]) rotate([90,0,90]) linear_extrude(s(x[1]-x[0])) children();
-module above(up=0) for (b=bays) along([b[0]-.5,b[1]+.5]) above_2d(up);
-module above_flat(up=0) for (f=flat_x) inch([f[0],f[1]], [-80,80], [f[2]+up/s(1),170]);
-// Lights and air grilles, sunk into the ceiling
-module lamp(x, y, z) translate([s(x[0]),s(y[0]),s(z)-1]) cube([s(x[1]-x[0]),s(y[1]-y[0]),1+lamp_d]);
-module grille(x, y, z, n) for (i=[0:n-1]) lamp(x, let(w=(y[1]-y[0])/n) [y[0]+w*i, y[0]+w*(i+.55)], z);     // slots along the car
+module above(up=0) for (b=bays) along([b[0]-.5,b[1]+.5]) above_2d(z_pan, y_pan, up);
+module above_low(up=0) for (l=lows) along(l) above_2d(z_vest, y_vest, up);
+// The lights are only drawn: fine lines across the flat middle, the way the bridges run, from one side to the other so that no bridge ends in mid-air
+module drawn(x, y, z) translate([s(x)-.25,-s(y+1.5),s(z)-1]) cube([.5,2*s(y+1.5),1+.24]);         // two layers deep
 module lights() {
-  for (x=lamps) lamp([x-2.5,x+2.5], [-27,27], z_pan);
-  for (x=[962,983]) lamp([x,x+4], [-15,15], z_pan);                            // at the blind end: two short lights with a grille between
-  grille([968,981], [-15,15], z_pan, 8);
-  for (d=doors) {
-    for (k=[-1,1]) side(k) {
-      lamp([d-12,d+12], [1.5,17], z_vest);                                     // two square panels in the middle, grilles beside them
-      grille([d-12,d+12], [19,27], z_vest, 2);
-      lamp([d-6,d+6], [29,50], z_vest);                                        // at the doors, and over the seats behind them
-      for (i=[-1,1]) lamp([d+i*53-2.5,d+i*53+2.5], [25,48], z_vest);
-    }
-  }
-  for (x=seams) along([x-.7,x+.7]) for (k=[-1,1]) scale([k,1]) intersection() { translate([s(y_cov+1),0]) square([20,60]); difference() { offset(delta=.1) above_2d(); offset(delta=-.25) above_2d(); } }
+  for (x=lamps, i=[-1,1]) drawn(x+i*2.5, y_pan, z_pan);
+  for (d=doors) { for (i=[-1,1]) drawn(d+i*12, y_vest, z_vest);  for (i=[-1,1], j=[-1,1]) drawn(d+i*53+j*2.5, y_vest, z_vest); }
 }
 // Luggage rack in section (out, up). The real ones reach 16 in out and rise 18 degrees; these reach 11 in and rise 45, so that they print
 // without supports. in: how far its slats are cut in, mm
@@ -307,7 +291,7 @@ module racks() for (k=[-1,1]) side(k) for (x=rack_x) {
 }
 module ceiling() intersection() {
   body(-wall+.2, zf);
-  union() { difference() { union() { above(); above_flat(); } lights(); } racks(); }
+  union() { difference() { union() { above(); above_low(); } lights(); } racks(); }
 }
 module panes_3d() {
   // recessed field of each window group; panes cut right through, one of them a louver
@@ -530,7 +514,7 @@ module bench(x, dir, k, n, skip=0, low=false) at_floor(x) side(k) {
 // and leaves the way up free for the luggage racks
 module under_ceiling() difference() {
   body(-wall-.35, zf);
-  above(-.4);  above_flat(-.4);
+  above(-.4);  above_low(-.4);
   for (k=[-1,1]) side(k) for (x=rack_x) along([x[0]-1.2,x[1]+1.2]) hull() { offset(delta=.35) rack_2d(); translate([0,20]) offset(delta=.35) rack_2d(); }
 }
 // Partition beside a door, between the wall and the aisle, with a pole at its edge and a frame for a poster

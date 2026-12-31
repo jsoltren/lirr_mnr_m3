@@ -102,6 +102,11 @@ Figures that disagree: the DOT report rounds the car to 10.7 ft wide and 12.9 ft
 | Luggage racks | wall at 115", edge at 120" and 16" out, cross slats; steeper and shorter in the model |
 
 - Positions of the lights ahead of the first door are a guess (G). The space above the ceiling is solid in the model.
+- **The model's ceiling is simpler than this,** to print with a single line of supports. The table is the real car. The first version followed it, but the hanging panel, the round coves and the sunken lights needed supports
+  under the whole ceiling: 2.8 h and 20 g per car. What is kept: both heights, how far the low parts go, and the places of the lights. What is changed:
+  - One flat middle, 68" wide in the high parts and 84" in the low ones, and sides that slope up to it at 30 degrees. Nothing hangs lower than what is beside it. In the low parts the slope ends just above the door windows.
+  - Lights are outlines, 0.5 mm wide and two layers (0.24 mm) deep, right across the flat middle. They run the way the bridges do, so no bridge ends in mid-air. Lines along the car would cut the bridges.
+  - No grilles, square panels or joints in the coves.
 - **Desk, as labelled in [2]:** master controller (power, coast and brake in one handle) on the right, reverser and key switch left of it, display with
   signal speeds in front, horn, acknowledgment lever, uncoupling switch and ammeter at the left, buzzer and brake pipe charge at the right. A tray for the timetable was added with
   PTC. The model has the controller, reverser and display.
@@ -362,18 +367,61 @@ the G-code. Not checked: opening them in the program's window, and a print of th
 - **Limits of the X1C:** it cannot print the front left 18 x 28 mm. Purge lines take the front up to y = 5 at x = 18-240, and up to y = 14 at x = 239; flow calibration draws up to y = 14 as well. Those are places on the bed: in the
   G-code y is 2 mm lower, the profile's `extruder_offset`. Everything but the chassis stays clear of all of it.
 - **Layout:** the long parts fall from the back left to the front right, the shell behind the chassis, half an interior on each side. The small parts go in the corners. The script stops if parts or brims come too close.
-- **Supports down the ceiling:** the hanging middle of the ceiling is 18 mm wide and starts in mid-air, unlike the R46's. "Support critical regions only" finds it by itself, and the screw blocks too. The strip, a support enforcer,
-  is 12 mm wide for the low ceilings over the doors, which leaves about 9 mm to bridge at each side. It is in pieces that stop 1.2 mm short of each step in the ceiling, a distance found on the R46.
-  In the first layer of the ceilings no line runs more than 10 mm with nothing under it, but for four of up to 20 mm at the ends of the small panel over the cab. Even car's plate:
+- **Supports down the ceiling:** a line 6 mm wide in pieces that stop 1.2 mm short of each step in the ceiling, as on the R46, and pads under the four screw blocks.
+  - **The type must be "tree (manual)".** With "tree (auto)" the slicer supported the whole ceiling, even with "Support critical regions only" and with a ceiling that prints without any.
+  - In the first layer of the high ceiling no line runs more than 10 mm with nothing under it. In the low ones it is about 9 mm, but for 8 lines right beside the steps, with up to 17 mm.
+  - The even M3's plate, all with the 0.12 mm profile:
 
-| Strip | Time | Unsupported on the first layer over the doors |
-|---|---|---|
-| 6 mm | 11.4 h | 257 mm2 |
-| **12** | **11.5** | **198** |
-| 17 | 11.6 | 139 |
-| supports everywhere | 12.0 | 14 |
+| Ceiling | Supports | Time | Plastic |
+|---|---|---|---|
+| the first one, panel and coves | tree (auto), critical regions only | 11.5 h | 150 g |
+| simplified | tree (auto), critical regions only | 11.3 | 151 |
+| **simplified** | **tree (manual), 6 mm line** | **9.8** | **140** |
+| simplified | tree (manual), 3 mm line: bridges up to 20 mm at the steps | 9.5 | 138 |
+| simplified | normal (manual), 6 mm line | 9.3 | 153 |
+| simplified | none | 8.6 | 132 |
 
 - Bambu Studio puts three or four plates two to a row, the next row below. With the third plate in the first row it reported an empty plate.
+
+## Lessons for the next car
+Written for the Amfleet model, whose shell has the same kind of ceiling as the M3's first one, and for any other car of this length. All of it comes from slicing with Bambu Studio 2.9.2 for the X1C, 0.4 mm nozzle, 0.12 mm
+layers, and from reading the G-code. **The simplified ceiling has not been printed yet:** print a shell before relying on it.
+
+### A ceiling that needs one line of supports
+1. **Nothing may hang lower than what is beside it.** A panel 1 mm below its coves starts in mid-air over its whole length, and the slicer fills everything below it with trees. This cost 2.8 h and 20 g per car, a quarter of the plate.
+2. **Bring the sides up at 30 degrees from the horizontal,** straight, from the wall to the edge of a flat middle. Each 0.12 mm layer then steps out 0.21 mm, half a line. The top of a round cove is too flat for that.
+3. **Keep the flat middle at 25 mm or less.** With a 6 mm line of supports under it, 9 mm is left to bridge at each side. Here it is 20 mm in the high ceiling and 24 in the low one.
+4. **Lower parts at the doors or the ends are fine.** Give each the same section at its own height. The step between two heights is a plain vertical wall. Check that the slope ends above the door windows.
+5. **Draw the lights, do not sink them:** grooves 0.5 mm wide and two layers deep, **across** the car, right over the flat middle and 1.5" into the slopes. Bridges run across too, so each stays held at both ends. A line along the car
+   would cut every bridge it meets. Lights that run along the real car, like the Amfleet's two strips, are better drawn on the slopes, or shown by the crease where the slope begins (not tried).
+6. **The interior follows the ceiling.** Its partitions are cut 0.4 mm below it, so new shells need new interiors. If the new ceiling is nowhere higher than the old one, new interiors still fit old shells.
+
+In `m3.scad` this is `above_2d()`, `above()`, `above_low()`, `drawn()` and `lights()`: about 20 lines, with height, half width and slope as parameters.
+
+### Supports
+- **Use "tree (manual)" with support enforcers.** The automatic types add supports of their own, even with "Support critical regions only" and an enforcer already in place: 11.3 h against 9.8 for the same shell.
+- **Mark everything that needs support,** as nothing else gets any: here the line, and the four screw blocks that stick out from the walls.
+- Enforcer strips are 6 mm wide, from 0.7 mm below the ceiling to 1.4 mm above it, one for each part of the ceiling. They stop 1.2 mm short of each step. Under 1 mm the slicer may support the full width (seen on the R46, with automatic
+  supports); over 2 mm, lines beside the step bridge the full width.
+- A 3 mm line saves 0.3 h but leaves bridges of 20 mm at the steps. "Normal" supports are 0.6 h faster than trees and use 13 g more. No supports at all saves another 1.2 h and leaves 20 to 24 mm bridges everywhere.
+
+### A whole car on one plate
+- **Two parts of 296 x 37 and 288 x 36 mm fit side by side** on the 256 mm bed at 37 degrees, with both halves of the interior and all the small parts. Work with the real outlines, layer by layer, not with boxes: a car body is narrower at the
+  bottom, and its ends are rounded.
+- Only the part has to fit, 1.5 mm from the edge. **Its brim may be cut off** by the edge of the bed.
+- **Put the chassis over the purge lines,** at the front. It is printed on its floor, which the interior hides. The shell stands on its visible lower edge, so keep it clear.
+- Aim for 10.4 mm between big parts on the first layer: two 5 mm brims.
+- Give small parts with little contact a brim too, like the M2's headlights: one loose piece can spoil a 10 hour plate.
+- `plates/make_plates.py` can be taken over: change `PROJECTS`, `PLACES`, `CEILING` and `BLOCKS`. It stops if anything is too close. The angle came from trying every degree, pushing each part as far into its corner as it goes, and
+  measuring the gap; the edge distance and the gap trade against each other as in the table above.
+
+### Checking it
+- Slice from the command line, a minute per project:
+  `flatpak run --filesystem=home com.bambulab.BambuStudio --slice 0 --outputdir OUT --export-3mf sliced.3mf project.3mf`.
+  Start two of these at least 3 seconds apart: in the same second they share a temporary folder and one fails with "can not be parsed". Look at the return code, as an old result may still be there.
+- `python3 tools/check_gcode.py OUT/sliced.3mf 1 first.png` lists the bridges over 10 mm by layer, weighs the supports and draws the first layer. Lines that lean out along a wall, over windows and under racks, are in the list too:
+  compare with a shell that printed well.
+- Compare time and weight with supports turned off. The difference is what the supports cost.
 
 ## Wheelsets
 - NorthWest Short Line's catalog [7] is the only maker's list found with shaft sizes: 33"/110 wheelsets come with 3/32" or 2.0 mm shafts, and with

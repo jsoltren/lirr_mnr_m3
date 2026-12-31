@@ -23,8 +23,8 @@ EDGE = 1.5                                  # parts keep this far from the edge.
 BRIM = dict(brim_width=5)
 OUTER = dict(BRIM, brim_type='outer_only')
 NONE = dict(brim_type='no_brim')
-SHELL = dict(BRIM, brim_type='outer_and_inner', enable_support=1, support_type='tree(auto)',
-             support_critical_regions_only=1, support_on_build_plate_only=1, wall_loops=3)
+SHELL = dict(BRIM, brim_type='outer_and_inner', enable_support=1, support_type='tree(manual)',     # manual: only under the enforcers
+             support_on_build_plate_only=1, wall_loops=3)
 
 # Where the parts go: degrees counterclockwise from the way the STL lies, and the middle of the outline on the bed.
 # The four long parts lie at 37 degrees, falling to the right. The chassis runs over the purge lines at the front right:
@@ -42,13 +42,14 @@ PLACES = {
     'headlights':     (0,    [(66, 24)]),
 }
 
-# The panels of the shell's ceiling, (from, to) along the car from the middle of the bed's diagonal: high ones, and low ones at
-# the cab and the doors. They hang lower than the sides, so they start in mid-air. A strip of support goes along the middle of
-# each, WIDE to each side, and stops SHORT mm from its ends. On the R46, under about 1 mm the slicer supported the whole
-# width of the low ones; with 2 or more it leaves full-width bridges beside the steps.
+# The parts of the shell's ceiling, (from, to) along the car from the middle of the bed's diagonal: high ones, and low ones at the
+# cab and the doors. A single line of supports, WIDE to each side, goes along the middle of each and stops SHORT mm from its ends:
+# with 2 or more, lines beside the steps bridge the full width.
 HIGH, LOW = (27.9, 30), (25.7, 27.8)                    # heights of the strips
 CEILING = [(-143.34, -131.52, LOW), (-131.52, -93.47, HIGH), (-93.47, -56.14, LOW), (-56.14, 59.05, HIGH), (59.05, 96.38, LOW), (96.38, 144.8, HIGH)]
-WIDE, SHORT = 6, 1.2
+WIDE, SHORT = 3, 1.2
+# The four screw blocks in the doorways, which stick out from the walls: along the car, across it, height
+BLOCKS = [((u - 2.6, u + 2.6), y, (1.6, 3.4)) for u in (-74.81, 77.71) for y in ((-15.5, -10), (10, 15.5))]
 
 PROJECTS = {
     'M3': [('M3 even car', 'shell', 'chassis_even', 'interior_front', 'interior_rear_even'),
@@ -89,11 +90,11 @@ def turn(v, deg):
     t = np.radians(deg)
     return v @ np.array([[np.cos(t), np.sin(t), 0], [-np.sin(t), np.cos(t), 0], [0, 0, 1]])
 
-def middle_support():
-    """The strips, lying as the STLs do: the car runs from the back left to the front right."""
+def supports():
+    """Support enforcers, lying as the STLs do: the car runs from the back left to the front right."""
     f = np.array([(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5)])
-    return join([(turn(np.array([(a, b, c) for c in z for b in (-WIDE, WIDE) for a in (u0 + SHORT, u1 - SHORT)], float), -45), f)
-                 for u0, u1, z in CEILING])
+    boxes = [((a + SHORT, b - SHORT), (-WIDE, WIDE), z) for a, b, z in CEILING] + BLOCKS
+    return join([(turn(np.array([(a, b, c) for c in z for b in y for a in x], float), -45), f) for x, y, z in boxes])
 
 def parts(shell, chassis, front, rear):
     """name, mesh, settings, support enforcer"""
@@ -101,7 +102,7 @@ def parts(shell, chassis, front, rear):
     tall = [m for m in wheels if np.ptp(m[0][:, 2]) > 8]
     flat = [m for m in wheels if np.ptp(m[0][:, 2]) <= 8]
     assert len(tall) == 2 and len(flat) == 4, (len(tall), len(flat))
-    out = [('shell', load(shell), SHELL, middle_support()), ('chassis', load(chassis), OUTER, None),
+    out = [('shell', load(shell), SHELL, supports()), ('chassis', load(chassis), OUTER, None),
            ('interior front', load(front), OUTER, None), ('interior rear', load(rear), OUTER, None),
            ('truck', load('truck'), NONE, None), ('wheels', join(flat), NONE, None), ('axle', tall[0], OUTER, None)]
     if shell == 'm2_shell_even':
@@ -192,7 +193,7 @@ def write(cars, title, settings, out):
             conf.append(f'  <object id="{obj}">\n    <metadata key="name" value="{name}"/>\n    <metadata key="extruder" value="1"/>\n' +
                 ''.join(f'    <metadata key="{a}" value="{b}"/>\n' for a, b in cfg.items()) +
                 ''.join(f'    <part id="{i}" subtype="{t}">\n      <metadata key="name" value="{n}"/>\n' + MATRIX
-                        for i, t, n in zip(ids, ('normal_part', 'support_enforcer'), (name, 'middle support'))) + '  </object>\n')
+                        for i, t, n in zip(ids, ('normal_part', 'support_enforcer'), (name, 'where to support'))) + '  </object>\n')
             ls = slices(v - (mid[0], mid[1], lo[2]), f)
             for n, (x, y) in enumerate(where):
                 placed.append((part, cfg.get('brim_width', 0), [s + (x, y) for s in ls]))
