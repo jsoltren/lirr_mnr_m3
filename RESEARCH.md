@@ -341,7 +341,39 @@ For `decals/decals_m2.py`. Names and logos in the sizes measured for the M3A, wh
   so there are three halves, not four.
 - Checked in software: closed meshes; no contact between shell, interior, chassis and trucks (at 0 and 12 degrees either way), or between trucks and axles; chassis and
   interior passing into the shell at 2 and 15 heights. This is the R46's list of checks, without those for its split and paper parts.
-- Not checked: a real print of anything but the truck and the glue-up wheels, the grip of the new clips and recesses, coupler height, coupled pairs on curves.
+- A whole M3 has been printed. Not checked: the grip of the new clips and recesses in a print, coupler height, coupled pairs on curves.
+
+## One plate per car
+`plates/M3_plates.3mf` and `plates/M2_plates.3mf`, written by `plates/make_plates.py`, after the R46's. Checked by slicing all five plates with Bambu Studio 2.9.2 from the command line, without warnings, and measuring
+the G-code. Not checked: opening them in the program's window, and a print of these files.
+
+**The whole car fits on one bed,** which we first found by printing one. A first calculation, with rectangles and the whole front kept free for the purge lines, had said no. In fact:
+- On the bed they are narrower than higher up: shell 34.3 of 37.4 mm, chassis 30.4 of 35.6. Their ends are rounded.
+- Only the shell has to stay off the purge lines. The chassis lies on its floor, which the interior covers.
+- Brims may be cut off at the edge of the bed.
+
+| Angle | Kept at the edge | Between shell and chassis | The same, first layer |
+|---|---|---|---|
+| 37 | 1 mm | 9.4 mm | 13.5 mm |
+| **37** | **1.5** | **8.0** | **12.1**, room for two 5 mm brims |
+| 38 | 2 | 4.8 | 8.9 |
+| 39 | 3 | 0.4 | 4.5 |
+
+- **Limits of the X1C:** it cannot print the front left 18 x 28 mm. Purge lines take the front up to y = 5 at x = 18-240, and up to y = 14 at x = 239; flow calibration draws up to y = 14 as well. Those are places on the bed: in the
+  G-code y is 2 mm lower, the profile's `extruder_offset`. Everything but the chassis stays clear of all of it.
+- **Layout:** the long parts fall from the back left to the front right, the shell behind the chassis, half an interior on each side. The small parts go in the corners. The script stops if parts or brims come too close.
+- **Supports down the ceiling:** the hanging middle of the ceiling is 18 mm wide and starts in mid-air, unlike the R46's. "Support critical regions only" finds it by itself, and the screw blocks too. The strip, a support enforcer,
+  is 12 mm wide for the low ceilings over the doors, which leaves about 9 mm to bridge at each side. It is in pieces that stop 1.2 mm short of each step in the ceiling, a distance found on the R46.
+  In the first layer of the ceilings no line runs more than 10 mm with nothing under it, but for four of up to 20 mm at the ends of the small panel over the cab. Even car's plate:
+
+| Strip | Time | Unsupported on the first layer over the doors |
+|---|---|---|
+| 6 mm | 11.4 h | 257 mm2 |
+| **12** | **11.5** | **198** |
+| 17 | 11.6 | 139 |
+| supports everywhere | 12.0 | 14 |
+
+- Bambu Studio puts three or four plates two to a row, the next row below. With the third plate in the first row it reported an empty plate.
 
 ## Wheelsets
 - NorthWest Short Line's catalog [7] is the only maker's list found with shaft sizes: 33"/110 wheelsets come with 3/32" or 2.0 mm shafts, and with

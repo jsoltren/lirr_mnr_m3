@@ -12,8 +12,8 @@ and with a bar car. There are [decals](#decals-and-paint) for every livery of ea
 | Inside, rear half | `interior_rear_even`: 118 seats in all | `interior_rear_odd_lav`: restroom, 114 seats in all |
 | Under the floor | `chassis_even` | `chassis_odd_lav` |
 
-Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. Test-printed so far: the truck and the glue-up wheels. The axle clips and the fit of the axles in
-the wheels were too loose. Both are tighter now, but the new versions have not been printed yet.
+Made for a Bambu X1C in PLA, with the standard **0.4 mm nozzle for every part**. Test-printed so far: a whole M3, on one plate. In early prints the axle clips and the fit of the axles in
+the wheels were too loose. Both are tighter now, here and in the R46, but the new versions have not been printed yet.
 
 ## Family photo
 ![The LIRR M3 as in 2001, and the New York subway's R46 on the next track](docs/family.jpg)
@@ -80,6 +80,35 @@ railroad in the country when they stopped running on May 9, 2014. The model has 
 **Print everything with the 0.4 mm nozzle.** We do, and no part needs a finer one. The 0.12 and 0.16 mm in the table are layer heights, from Bambu Studio's
 profiles for the 0.4 mm nozzle.
 
+### The quick way: one plate per car
+Two Bambu Studio projects have everything placed and set up, one plate for each car: the shell, the chassis, both halves of the interior, two `truck` and two sets of `wheels_hollow`. The M2s also get
+their headlights, the even one its pantograph. You add screws, couplers and glazing.
+
+| Project in `plates/` | Plate | Time | Plastic |
+|---|---|---|---|
+| `M3_plates.3mf` | 1, even car | 11.5 h | 150 g |
+| | 2, odd car | 11.5 h | 150 g |
+| `M2_plates.3mf` | 1, even car with pantograph | 12.0 h | 164 g |
+| | 2, odd car with restroom | 12.0 h | 163 g |
+| | 3, bar car | 10.4 h | 159 g |
+
+![First layer of the M2 even car's plate, from the sliced file](docs/plate.png)
+
+1. Open it with Bambu Studio 2.9.2 or later, as a project, not "import geometry only". Do not use auto-arrange or auto-orient: the long parts only just fit, at 37 degrees.
+2. Check the plate type. It is set to **Smooth PEI Plate / High Temp Plate** with the bed at 65 C, for a Garolite (G10) plate; let it warm up for 10 minutes. For another plate, choose it from the list,
+   and for smooth PEI itself put the bed back to 55 C.
+3. Slice, look at the preview, print.
+
+- **Brims are cut off at the edge of the bed** at the ends of the shell and the chassis. That is fine.
+- **The chassis lies over the printer's purge lines** at the front right. That is fine too: it is the top of the floor, which the interior covers.
+- Set in it, for the 0.4 mm nozzle: "0.12mm Fine" and Arachne walls for everything, 3 walls for the shell; 5 mm brims, outer for the chassis, interior and axles, outer and inner for the shell, 3 mm for the
+  headlights. Supports for the shell only: tree, on build plate only, "Support critical regions only", plus a strip down the middle of the ceiling. That strip is the part "middle support" inside the
+  shell, a support enforcer; if you change it, keep it off the steps in the ceiling.
+- For a car without the twin headlight, `shell_no_headlight` can take the place of the M3's shell: see `PROJECTS` in `plates/make_plates.py`, which rebuilds both files from the STLs.
+- These files slice without warnings but have not been printed yet. We have printed a whole M3 on one plate, laid out by hand. One failed part can spoil the whole plate, so try a truck and a set of
+  wheels first.
+
+### Part by part
 Times and weights are estimates from slicing these files in Bambu Studio 2.9.2 for the X1C, Bambu PLA Basic, textured plate.
 Print every part the way its STL lies. The long ones lie diagonally on purpose: do not let auto-arrange turn them.
 
@@ -109,7 +138,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
   Supports also go under the four screw blocks in the doorways: scrape those flat, the chassis seats there. The luggage racks need none.
   With "Support critical regions only" it takes 6.0 h, but the rounded sides of the ceiling get less support.
 - Print one truck and one set of wheels first, to see whether the axles snap in and turn. If they fall out, raise `clip_grip` in `m3.scad` by .04 at a time;
-  if they are hard to push in, lower it. It does not change how freely they turn.
+  if they are hard to push in, file the mouths of the clips a little, and lower it for the next print. It does not change how freely they turn.
 - **The M2's parts print the same way** as their M3 counterparts. The housing on the roof is part of the shell and needs no supports of its own.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
