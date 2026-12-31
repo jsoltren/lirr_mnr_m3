@@ -8,6 +8,8 @@
 // y>0 is the right side of the car, facing forward: the engineer's side.
 // Both cars of a married pair are this same car, coupled blind end to blind end. Inside, the odd car has a lavatory at the
 // blind end, and under the floor some of the equipment differs: the names of the parts say _even or _odd_lav.
+//
+// m2.scad includes this file and replaces what is different on the New Haven Line's M2: whatever is marked "m2.scad" below.
 
 /* [What to render] */
 part = "assembly"; // [assembly, assembled, shell, interior_front, interior_rear_even, interior_rear_odd_lav, interior_even, interior_odd_lav, chassis_even, chassis_odd_lav, truck, wheels, wheels_hollow, truck_metal, wheels_metal]
@@ -149,6 +151,10 @@ function pane(w,i) = [w[0]+panes[i][0]*(w[1]-w[0]), w[0]+panes[i][1]*(w[1]-w[0])
 module pane_2d(w,i) let(p=pane(w,i)) rbox(p[0], p[1], win_z[0]+1.3, win_z[1]-1.3, 1.6);
 // The traction motor air intake takes one pane of the middle group: the front one on the left side, the rear one on the right
 function louver(k) = k<0 ? 0 : 3;
+// Pane i of window group j on side k: 0 = glass, 1 = air intake, 2 = blank plate. And which side has which groups at all  (m2.scad)
+function pane_kind(k,j,i) = j==2 && i==louver(k) ? 1 : 0;
+function side_has(k,j) = true;
+function rail_x(d,k) = d-door_w/2-4.5;                      // grab rail beside a door: ahead of it                (m2.scad)
 module cabwin_2d() rbox(24, 49, 84, 119, 3);
 module engineer_2d(in=0) translate([s(34.9),s(107)]) rrect(s(28-in),s(43.5-in),s(5));
 module storm_2d() translate([0,s((52.3+131.8)/2)]) rrect(s(30.4), s(79.5), .3);
@@ -162,7 +168,6 @@ module side_trim() intersection() {
   union() {
     both_sides() {
       for (d=doors) ring(line) door_2d(d);
-      for (w=wins) ring(line) win_2d(w);
       ring(line) cabwin_2d();
       for (z=[83.6,119.4]) translate([s(26),s(z)-line/2]) square([s(z>100?36:32),line]);            // tracks of the sliding cab window
       difference() {
@@ -170,20 +175,30 @@ module side_trim() intersection() {
         for (d=doors) offset(s(1.5)) door_2d(d);
       }
       rbox(28, 45, 122.5, 128.5, 1.5);                                                              // number plate, for a decal
-      rbox(72, 78, 117.5, 126.5, .5);                                                               // three marker lights
+      markers_2d();
       translate([s(26),s(68)-line/2]) square([s(24),line]);                                         // grab handle
-      for (d=doors) translate([s(d-door_w/2-4.5),s(57)]) square([line,s(26)]);                      // grab rail ahead of each door
       for (i=[0,1], x=[29,58]) let(c=trucks[i]+(i==0?-x:x)) rbox(c-4, c+4, z_sill, z_sill+4.5, .8);  // feet of the truck anchor brackets
       for (i=[0,1]) let(c=trucks[i]+(i==0?5:-5)) rbox(c-4, c+4, z_sill, z_sill+4.5, .8);            // and of the vertical dampers
+    }
+    for (k=[-1,1]) one_side(k) {
+      for (j=[0:4]) if (side_has(k,j)) ring(line) win_2d(wins[j]);
+      for (d=doors) translate([s(rail_x(d,k)),s(57)]) square([line,s(26)]);
     }
     translate([s(x_joint)-line/2,-50,0]) cube([line,100,100]);                                      // cab end joint, over the roof
     for (i=[-9:9]) translate([s(x_joint),i*1.2-line/2,s(140)]) cube([s(Lb-x_joint),line,20]);       // corrugated roof
   }
 }
+module markers_2d() rbox(72, 78, 117.5, 126.5, .5);                                                 // three marker lights        (m2.scad)
+vents_x = [64,286,716,938];
 module roof_vents() intersection() {                                                               // small intakes on the roof shoulders
   body(.6);
-  for (x=[64,286,716,938], k=[-1,1]) translate([s(x),k*s(48),s(146)]) cube([s(22),s(8),12], center=true);
+  for (x=vents_x, k=[-1,1]) translate([s(x),k*s(48),s(146)]) cube([s(22),s(8),12], center=true);
 }
+twin_light = true;                                          // false: none, for cars as delivered, or to glue on the round one, stl/m2_headlight
+module headlight_mount_2d() if (twin_light) translate([0,s(z_sill)]) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[10,104],[-10,104],[-15.5,98]]*s(1));
+module headlight() if (twin_light) translate([s(.4),0,s(145.5)]) rotate([0,90,0]) linear_extrude(s(20)) rrect(s(11.5),s(18.5),s(2.5));          // two in one box      (m2.scad)
+module headlight_cuts() if (twin_light) for (k=[-1,1]) translate([s(.4)-e,k*s(4.3),s(145.5)]) rotate([0,90,0]) cylinder(d=s(7.4), h=.45);
+module on_roof() {}                                        // what stands on the roof                       (m2.scad)
 module front_trim() {
   intersection() {
     body(relief);
@@ -194,13 +209,12 @@ module front_trim() {
         for (k=[-1,1], y=[32,45]) translate([k*s(y),s(68.2)]) circle(d=s(10));                      // lamp bezels
         for (k=[-1,1]) translate([k*s(36),s(43.8)]) square([s(24),line], center=true);              // grab irons at the bottom
         translate([s(18.6)-line/2,s(63)]) square([line,s(36)]);                                     // handrail beside the door
-        translate([0,s(z_sill)]) polygon([[-15.5,95.5],[15.5,95.5],[15.5,98],[10,104],[-10,104],[-15.5,98]]*s(1)); // headlight mount
+        headlight_mount_2d();
       }
       for (z=z_belt) translate([-5,-50,s(z)-line/2]) cube([s(x_joint)+5,100,line]);
     }
   }
-  // twin headlights
-  translate([s(.4),0,s(145.5)]) rotate([0,90,0]) linear_extrude(s(20)) rrect(s(11.5),s(18.5),s(2.5));
+  headlight();
   // buffer beam, down to the bed so that it needs no support
   translate([-s(buf),-s(23),s(z_sill)]) cube([s(buf+7),s(46),s(9.5)]);
 }
@@ -214,7 +228,7 @@ module rear_trim() {
 }
 module thresholds() for (d=doors, k=[-1,1]) translate([s(d),k*(s(halfw(z_floor))+.1),zf-.4]) cube([s(door_w+5),1.4,.8], center=true);
 module front_cuts() {
-  for (k=[-1,1]) translate([s(.4)-e,k*s(4.3),s(145.5)]) rotate([0,90,0]) cylinder(d=s(7.4), h=.45);           // twin headlights
+  headlight_cuts();
   on_front() { storm_win_2d(2); engineer_2d(2); }
   difference() {
     on_front() { ring(line) storm_2d();                                                             // storm door outline
@@ -297,10 +311,10 @@ module ceiling() intersection() {
 }
 module panes_3d() {
   // recessed field of each window group; panes cut right through, one of them a louver
-  difference() { both_sides() for (w=wins) win_2d(w); body(-relief, 0); }
-  for (k=[-1,1]) one_side(k) for (j=[0:4], i=[0:3]) if (!(j==2 && i==louver(k))) pane_2d(wins[j],i);
+  difference() { for (k=[-1,1]) one_side(k) for (j=[0:4]) if (side_has(k,j)) win_2d(wins[j]); body(-relief, 0); }
+  for (k=[-1,1]) one_side(k) for (j=[0:4], i=[0:3]) if (side_has(k,j) && pane_kind(k,j,i)==0) pane_2d(wins[j],i);
   for (k=[-1,1]) difference() {
-    one_side(k) intersection() { pane_2d(wins[2],louver(k)); for (z=[win_z[0]+2:3.1:win_z[1]]) translate([0,s(z)]) square([400,line]); }
+    one_side(k) intersection() { for (j=[0:4], i=[0:3]) if (pane_kind(k,j,i)==1) pane_2d(wins[j],i); for (z=[win_z[0]+2:3.1:win_z[1]]) translate([0,s(z)]) square([400,line]); }
     body(-relief-.35, 0);
   }
   both_sides() rbox(26, 47, 86, 117, 2.2);                 // cab side window
@@ -308,7 +322,7 @@ module panes_3d() {
 module shell() difference() {
   union() {
     difference() {
-      union() { body(); side_trim(); roof_vents(); front_trim(); thresholds(); }
+      union() { body(); side_trim(); roof_vents(); front_trim(); thresholds(); on_roof(); }
       cavity();
       panes_3d();
       both_sides() for (d=doors) door_2d(d);
@@ -575,11 +589,12 @@ module lavatory() at_floor() {
   translate([s(971),yl,0]) cube([s(13),yw-yl,s(30)]);                          // toilet, with the housing behind it
   translate([s(964),s(35),0]) { cylinder(d1=s(9), d2=s(15), h=s(17)); translate([0,-s(7.5),0]) cube([s(9),s(15),s(17)]); }
 }
-module furniture(lav=false) {
+function short(k,i) = i==(k<0 ? 4 : 7) ? 1 : 0;               // seats that the air ducts take from bench i on side k    (m2.scad)
+module seats(lav=false) {
   for (r=rows) { bench(r[0], r[1], -1, 3, low=true); bench(r[0], r[1], 1, 2); }
   for (i=[0:len(mid)-1]) let(r=mid[i]) {
-    bench(r[0], r[1], -1, 2, skip=(i==4?1:0));                // the ducts take one window seat on each side
-    bench(r[0], r[1],  1, 3, skip=(i==7?1:0), low=true);
+    bench(r[0], r[1], -1, 2, skip=short(-1,i));               // the ducts take one window seat on each side
+    bench(r[0], r[1],  1, 3, skip=short(1,i), low=true);
   }
   // Behind the second door the bench for three is on the right in even cars and on the left in odd ones, opposite the lavatory
   let(k = lav ? -1 : 1) for (i=[0:4]) let(r=back[i]) { if (!lav || i<3) bench(r[0], r[1], -k, 2); bench(r[0], r[1], k, i==4?2:3, low=(i<4)); }
@@ -587,9 +602,8 @@ module furniture(lav=false) {
   for (d=doors, k=[-1,1]) {                                   // pairs with their backs to each doorway
     for (dir=[-1,1]) { if (!(chair_space && d==doors[1] && k==1 && dir==-1)) bench(d+dir*30.6, dir, k, 2); partition(d+dir*28.8, k); }
   }
-  duct([452,480], -1);  duct([538,565.5], 1);
-  cab();
 }
+module furniture(lav=false) { seats(lav);  duct([452,480], -1);  duct([538,565.5], 1);  cab(); }                                         // (m2.scad)
 // Outline of the tray: it goes in through the bottom of the shell
 module tray2d(g=0) intersection() { foot2d(-wall-.4); translate([0,-yw-g]) square([400,2*(yw+g)]); }
 module interior(lav=false) difference() {
@@ -772,7 +786,9 @@ module the_chassis(odd=odd)  if (pre=="" || fresh=="chassis") chassis(odd); else
 module the_interior(lav=odd) if (pre=="" || fresh=="interior") interior(lav); else import(str(pre, lav ? "/interior_odd_lav.nef3" : "/interior_even.nef3"));
 module trucks_on(a=0) for (i=[0,1]) translate([s(trucks[i]),0,0]) rotate(a) children();
 module axles() for (i=[-1,1]) translate([i*s(wheelb)/2,0,wheel_d/2]) children();
+module extras() {}                                           // parts on the outside of the shell                  (m2.scad)
 module assembly() {
+  color("silver") extras();
   color("silver") the_shell();
   color("#444") the_chassis();
   color("#a33") the_interior();
@@ -782,6 +798,7 @@ module assembly() {
 // millimetre so that they join, and the bearings are filled. Not meant to be taken apart.
 module assembled() {
   the_shell();
+  extras();
   translate([0,0,.02]) the_chassis();
   translate([0,0,-.01]) the_interior();
   trucks_on() translate([0,0,.03]) {

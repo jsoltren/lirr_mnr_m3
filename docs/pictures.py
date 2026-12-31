@@ -3,20 +3,24 @@
 
     python3 docs/pictures.py [--draft] [--gpu] [picture ...]      # needs pycairo, OpenSCAD and Blender 4.2 or later
 
-Pictures: train, front, liveries, exploded, interior, truck, family (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
+Pictures: train, front, liveries, exploded, interior, truck, family, and of the M2: m2, m2_liveries, m2_interior (default: all). Writes docs/<picture>.jpg. Renders on the CPU unless told otherwise.
 family also needs the R46 project, https://github.com/jsoltren/nyc_subway_r46, in ../r46 or in the folder $R46.
 --draft: half size and quick, into the folder $DRAFTS or the current one.
 The script runs twice: under Python it draws the paint and decals as textures, then Blender runs it again to render. After the R46's docs/pictures.py.
 """
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-PICTURES = ("train", "front", "liveries", "exploded", "interior", "truck", "family")
+PICTURES = ("train", "front", "liveries", "exploded", "interior", "truck", "family", "m2", "m2_liveries", "m2_interior")
 R46 = os.path.abspath(os.environ.get("R46", os.path.join(ROOT, "..", "r46")))
 K = 9                                            # texture pixels per prototype inch
 SCALE, L, JOINT = 87.1, 1002, 20.5
 def s(v): return v * 25.4 / SCALE
 Z0, Z1, HS = 30, 160, 95                         # texture windows: heights, and half the way round the cab
-SETS = {"lirr": (9773, 9774), "lirr01": (9821, 9822), "mnr": (8023, 8022), "mnr01": (8023, 8022)}
+SETS = {"lirr": (9773, 9774), "lirr01": (9821, 9822), "mnr": (8023, 8022), "lirr1985": (9837,), "lirr1990s": (9883,), "mnr1984": (8023,), "mnr2006": (8023,),
+        "m2_1973_mta": (8440,), "m2_1973_ct": (8706,), "m2_1983_mta": (8440,), "m2_1983_ct": (8706, 8657), "m2_2001_mta": (8440,), "m2_2001_ct": (8706, 8707)}
+NO_TWIN = ("lirr1985", "mnr1984", "mnr2006", "mnr")          # without the twin headlight
+ONE_LAMP = ("mnr2006", "mnr", "m2_1983_mta", "m2_1983_ct", "m2_2001_mta", "m2_2001_ct")          # with the round one
+def m2(kind): return kind.startswith("m2")
 
 # ================= Under Python: textures, and the parts that have no STL of their own =================
 def prepare_r46(tmp):
@@ -30,33 +34,46 @@ def prepare(tmp):
     sys.dont_write_bytecode = True
     sys.path.insert(0, os.path.join(ROOT, "decals"))
     import cairo, json
-    import decals as D, decals_2001 as D1, decals_mnr as M, decals_mnr_2001 as M1
+    import decals as D, decals_2001 as D1, decals_mnr as M, decals_mnr_2001 as M1, decals_early as E, decals_m2 as M2, kit
+    def era(kind): return int(kind[3:7]), kind.endswith("ct")                       # of an M2
     def sheet(name, w, x0, draw):
         """Transparent image w inches wide with x0 at its left edge, from Z0 to Z1; draw(c) works in inches, down is positive."""
         im = cairo.ImageSurface(cairo.FORMAT_ARGB32, round(w*K), round((Z1-Z0)*K)); c = cairo.Context(im)
         o = cairo.FontOptions(); o.set_hint_style(cairo.HINT_STYLE_NONE); o.set_hint_metrics(cairo.HINT_METRICS_OFF); c.set_font_options(o)
         c.scale(K, K); c.translate(-x0, Z1); draw(c); im.write_to_png(os.path.join(tmp, name + ".png"))
     def at(c, x, z, f): c.save(); c.translate(x, -z); f(D.Pen(c)); c.restore()
-    def lamps(p):                                # outer lamps red, inner ones clear, and the twin headlight in its black housing
+    def lamps(p, twin):                          # outer lamps red, inner ones clear, and the twin headlight in its black housing
         for a in (-45, -32, 32, 45): p.circle(a, 68.2, 3.6); p.fill(D.RED if abs(a) > 40 else D.WHITE)
+        if not twin: return
         p.box(0, 145.5, 20, 13, D.INK)
         for a in (-4.3, 4.3): p.circle(a, 145.5, 3.5); p.fill(D.WHITE)
     def front(kind, num):
         def go(c):                               # seen from in front, unrolled round the corners. p: flat view, bent to that
             p = D.Pen(c, lambda y, z: (D.front_s(y, z), z)); zm = sum(D.BAND_Z)/2
-            if kind.startswith("lirr"):
+            def black(): p.poly(D.fillet([(-51, 83, 3), (15.2, 83, 0), (15.2, 133, 0), (-49, 133, 3)])); p.fill(D.INK)
+            if m2(kind):
+                year, ct = era(kind)
+                if year == 2001: p.poly(D.fillet([(-53.3, 79, 0), (53.3, 79, 0), (49.8, 133, 2.6), (-49.8, 133, 2.6)])); p.fill(M2.RED[year])
+                else: black()
+                for a, z, f in M2.front_marks(year, ct): at(c, a, z, f)
+            elif kind in E.INFO:
+                black(); at(c, 0, zm, D.band(num, False)) if kind == "lirr1990s" else at(c, 0, M.ZM, kit.tint(M1.front_band, E.look(kind)["nose"]))
+                if kind == "mnr2006": at(c, (M.P_S0 + M.P_S1)/2, (M.P_Z0 + M.P_Z1)/2, M.panel)
+                else:
+                    for a, z, f in E.look(kind, num)["marks"]:
+                        if a: at(c, D.front_s(a, z), z, f)
+            elif kind.startswith("lirr"):
                 p.box(-33.8, 107, 36, 49.5, D.INK, 4); p.box(0, 107.3, 30.4, 49, D.INK); at(c, 0, zm, D.band(num, False))
                 if kind == "lirr": at(c, 36.1, 117.6, D.front_logo)
                 else: at(c, D1.PATCH_S, D1.PATCH_Z, D1.patch)
             elif kind == "mnr":
                 p.poly(D.fillet([(-53.3, 79, 0), (53.3, 79, 0), (49.8, 133, 2.6), (-49.8, 133, 2.6)])); p.fill(M.BLUE)
                 at(c, 0, M.ZM, M.front_band()); at(c, (M.P_S0 + M.P_S1)/2, (M.P_Z0 + M.P_Z1)/2, M.panel)
-            else:
-                p.poly(D.fillet([(-51, 83, 3), (15.2, 83, 0), (15.2, 133, 0), (-49, 133, 3)])); p.fill(D.INK); at(c, 0, M.ZM, M1.front_band)
-                at(c, M1.BALL_Y, M1.BALL_Z, M1.FRONT_BALL); at(c, M1.WORDS_Y, M1.WORDS_Z, M1.FRONT_WORDS)
-            lamps(p)
+            lamps(p, not m2(kind) and kind not in NO_TWIN)
         return go
-    marks = {"lirr": D.side_marks, "lirr01": D1.side_marks, "mnr": M.side_marks, "mnr01": M1.side_marks}
+    def marks(kind, num, k):
+        if m2(kind): year, ct = era(kind); return [q for q in M2.picture_extras(num, k, num == 8657) if q[2]] + M2.side_marks(year, num, k, ct, num == 8657)
+        return E.side_marks(kind, num, k) if kind in E.INFO else {"lirr": D, "lirr01": D1, "mnr": M}[kind].side_marks(num, k)
     def on_glass(x, z): return 88 < z < 121.5 and any(abs(x - d - j*12.6) < 7.3 for d in D.DOORS for j in (-1, 1))
     for kind, nums in SETS.items():
         for num in nums:
@@ -64,19 +81,19 @@ def prepare(tmp):
             for k in (-1, 1):
                 for glass in (False, True):
                     def side(c):
-                        for _, x, z, f in marks[kind](num, k):
+                        for _, x, z, f in marks(kind, num, k):
                             if on_glass(x, z) == glass: at(c, x if k < 0 else L - x, z, f)
                     sheet(f"{'glass' if glass else 'side'}_{kind}{num}{k:+d}", L, 0, side)
     z = list(range(30, 161)); json.dump({"plan": D.PLAN, "plan_s": D.PLAN_S, "z": z, "halfw": [D.halfw(v) for v in z]}, open(os.path.join(tmp, "shape.json"), "w"))
     glass = "difference() { body(-.9); body(-1.05); translate([-20,-50,0]) cube([400,100,s(83)]); translate([-20,-50,s(134)]) cube([400,100,50]); translate([s(Lb)-1,-50,0]) cube([9,100,99]); }"
     loose = lambda k, what: f"translate([0,{k}*7.2,0]) rotate([{-90*k},0,0]) {{ {what} }}"
     jobs = []
-    for name, what in (("wheelset", "wheelset();"), ("glass", glass), ("rod", "rotate([90,0,0]) translate([0,0,-wheel_gap/2]) hollow_axle();"),
+    for name, what in (("wheelset", "wheelset();"), ("lamp", "lamp_part();"), ("pantograph", "translate([0,0,s(z_pad)]) pan_deck(); translate([0,0,s(z_ins)]) pan_frame();"), ("glass", glass), ("rod", "rotate([90,0,0]) translate([0,0,-wheel_gap/2]) hollow_axle();"),
                        ("disks", "".join(loose(k, "translate([0,0,4]) hollow_wheel();") for k in (-1, 1))),
                        ("screws", "".join(loose(k, "translate([0,0,10]) difference() { union() { cylinder(d=2, h=6); translate([0,0,5.99]) cylinder(d1=5, d2=4.2, h=1.7); }"
                                                    " for (a=[0,90]) rotate(a) translate([-1.3,-.3,6.9]) cube([2.6,.6,2]); }") for k in (-1, 1)))):
         f = os.path.join(tmp, name + ".scad")
-        open(f, "w").write(f'include <{ROOT}/m3.scad>\npart="none";\n{what}\n'); jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
+        open(f, "w").write(f'include <{ROOT}/{"m2" if name in ("lamp", "pantograph") else "m3"}.scad>\npart="none";\n{what}\n'); jobs.append(subprocess.Popen(["openscad", "-q", "-o", f[:-4] + "stl", f]))
     if any([j.wait() for j in jobs]): sys.exit("OpenSCAD failed")
 
 def main():
@@ -140,6 +157,7 @@ def render(tmp, draft, cpu, names):
         r = math.sqrt(.5); return np.stack([r*(v[:, 0]-v[:, 1]) + s(L)/2, r*(v[:, 0]+v[:, 1]), v[:, 2]], 1)
     BARE, CAB = linear((.66, .67, .69)), linear((.70, .71, .72))
     GREY, DARK, STEEL, SEAT = material("chassis", (.035, .036, .04), .55), material("truck", (.06, .06, .065), .5), material("wheel", (.45, .43, .41), .35, .8), material("tray", (.42, .06, .05), .5)
+    PANTO = material("pantograph", (.10, .10, .11), .5, .3)
     def part(stl, mat, fix=lambda v: v, **where):
         o, v = load(stl); store(o, fix(v), **where); o.data.materials.clear(); o.data.materials.append(mat); return o
     STL = os.path.join(ROOT, "stl")
@@ -150,8 +168,12 @@ def render(tmp, draft, cpu, names):
     def side_uv(p, n, m):                        # each side as seen from outside
         far = m[:, 1] > 0; uv = np.stack([np.where(far[:, None], L-p[..., 0], p[..., 0])/L, (p[..., 2]-Z0)/(Z1-Z0)], 2)
         uv[~((n[:, 1]*m[:, 1] > 0) & (np.abs(n[:, 1]) > .5) & (np.abs(m[:, 1]) > halfw(m[:, 2]) - 3.5))] = -5; return uv, far
+    def which(kind, num, piece):                 # the STL for this car
+        if piece == "shell": return f"m2_shell_{'bar' if num == 8657 else 'odd' if num % 2 else 'even'}.stl" if m2(kind) else "shell_no_headlight.stl" if kind in NO_TWIN else "shell.stl"
+        if m2(kind): return f"m2_{piece}_{'odd' if num % 2 else 'even'}.stl" if piece == "chassis" else f"m2_{piece}_{'bar' if num == 8657 else 'odd_lav' if num % 2 else 'even'}.stl"
+        return "interior_front.stl" if piece == "interior_front" else f"{piece}_{'odd_lav' if num % 2 else 'even'}.stl"
     def shell(kind, num, **where):
-        o, v = load(os.path.join(STL, "shell.stl")); v = straight(v); v[:, 2] += s(40); p, n, m = faces(o, v); me = o.data; tag = f"{kind}{num}"
+        o, v = load(os.path.join(STL, which(kind, num, "shell"))); v = straight(v); v[:, 2] += s(40); p, n, m = faces(o, v); me = o.data; tag = f"{kind}{num}"
         me.materials.clear(); cab = m[:, 0] < JOINT - .3
         for k in (-1, 1): me.materials.append(painted(f"side{tag}{k}", BARE, f"side_{tag}{k:+d}", .45))
         me.materials.append(painted("front" + tag, CAB, "front_" + tag, .1))
@@ -162,20 +184,22 @@ def render(tmp, draft, cpu, names):
         front = np.stack([(HS - np.sign(p[..., 1])*way)/(2*HS), (p[..., 2]-Z0)/(Z1-Z0)], 2)
         front[(n[:, 0]*(m[:, 0]-40) + n[:, 1]*m[:, 1] <= 0) | (np.abs(n[:, 2]) > .8)] = -5
         uv[cab] = front[cab]; me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where)
+        if kind in ONE_LAMP: part(os.path.join(tmp, "lamp.stl"), STEEL, **where)
+        if m2(kind) and num % 2 == 0: part(os.path.join(tmp, "pantograph.stl"), PANTO, **where)
         o, v = load(os.path.join(tmp, "glass.stl")); p, n, m = faces(o, v); uv, far = side_uv(p, n, m); me = o.data; me.materials.clear()
         for k in (-1, 1): me.materials.append(glazing(f"glass{tag}{k}", f"glass_{tag}{k:+d}"))
         me.polygons.foreach_set("material_index", far.astype(np.int32)); me.uv_layers.new(name="art").data.foreach_set("uv", uv.ravel()); store(o, v, **where)
-    def under(odd, **where):                     # the chassis is printed turned over
-        part(os.path.join(STL, f"chassis_{'odd_lav' if odd else 'even'}.stl"), GREY, lambda v: straight(v)*(1, -1, -1) + (0, 0, s(48)), **where)
+    def under(num, kind="lirr", **where):        # the chassis is printed turned over
+        part(os.path.join(STL, which(kind, num, "chassis")), GREY, lambda v: straight(v)*(1, -1, -1) + (0, 0, s(48)), **where)
     def truck(t=0, **where):
         part(os.path.join(STL, "truck.stl"), DARK, lambda v: v*(1, -1, -1) + (s(t), 0, 9.6), **where)
         for k in (-1, 1): part(os.path.join(tmp, "wheelset.stl"), STEEL, lambda v: v + (s(t + k*51), 0, 4.8), **where)
     def trucks(**where): truck(148.7, **where); truck(862.7, **where)
-    def inside(odd, apart=0, **where):           # apart: gap between the halves
-        part(os.path.join(STL, "interior_front.stl"), SEAT, lambda v: v + (-apart/2, 0, s(48)), **where)
-        part(os.path.join(STL, f"interior_rear_{'odd_lav' if odd else 'even'}.stl"), SEAT, lambda v: v + (HALF + apart/2, 0, s(48)), **where)
+    def inside(num, apart=0, kind="lirr", **where):          # apart: gap between the halves
+        part(os.path.join(STL, which(kind, num, "interior_front")), SEAT, lambda v: v + (-apart/2, 0, s(48)), **where)
+        part(os.path.join(STL, which(kind, num, "interior_rear")), SEAT, lambda v: v + (HALF + apart/2, 0, s(48)), **where)
     o, v = load(os.path.join(STL, "interior_front.stl")); HALF = v[:, 0].max(); bpy.data.objects.remove(o)
-    def car(kind, num, **where): shell(kind, num, **where); under(num % 2, **where); trucks(**where); inside(num % 2, **where)
+    def car(kind, num, **where): shell(kind, num, **where); under(num, kind, **where); trucks(**where); inside(num, kind=kind, **where)
     def subway(car, num, x0, y0):
         """An R46 car, after shell(), under(), trucks() and inside() in the R46's docs/pictures.py."""
         LS, T46, S46 = 896.5, os.path.join(tmp, "r46"), os.path.join(R46, "stl"); at = (x0, y0, 0); ORANGE = material("orange tray", (.78, .30, .06), .5)
@@ -234,19 +258,25 @@ def render(tmp, draft, cpu, names):
             shoot(name, (-165, -265, 88), (118, 0, 9), 48, 2000, 860)
         elif name == "front":
             car("lirr", 9773); track(-150, 450); floor(-4); shoot(name, (-122, -62, 58), (8, -1, 16), 70, 1400, 1100)
-        elif name == "liveries":                 # the four decal sets
-            for i, (kind, nums) in enumerate(SETS.items()): car(kind, nums[0], at=(0, 78 - 52*i, 0)); track(-240, 450, 78 - 52*i)
-            floor(-4); shoot(name, (-262, -152, 92), (18, -9, 11), 56, 2000, 860)
+        elif name in ("liveries", "m2_liveries"):                      # all the decal sets, oldest at the back. Metro-North's M3As in front of the LIRR's
+            kinds = ("lirr1985", "lirr1990s", "lirr01", "lirr", "mnr1984", "mnr2006", "mnr") if name == "liveries" else ("m2_1973_mta", "m2_1973_ct", "m2_1983_mta", "m2_1983_ct", "m2_2001_mta", "m2_2001_ct")
+            for i, kind in enumerate(kinds): y = 26*(len(kinds) - 1) - 52*i; car(kind, SETS[kind][0], at=(0, y, 0)); track(-240, 450, y)
+            floor(-4); shoot(name, (-420, -205, 150), (10, -26, 8) if name == "liveries" else (10, -14, 8), 50 if name == "liveries" else 58, 2000, 1000)
+        elif name == "m2":                       # Connecticut's, rebuilt; the even car has the pantograph
+            car("m2_2001_ct", 8706); car("m2_2001_ct", 8707, at=(2*s(L + 8.7) + 1, 0, 0), turned=True); track(-150, 800); floor(-4)
+            shoot(name, (-150, -255, 128), (126, 0, 14), 46, 2000, 960)
+        elif name == "m2_interior":              # bar car in front, coach behind
+            inside(8707, kind="m2_2001_ct", at=(0, 25, 0)); inside(8657, kind="m2_1983_ct", at=(0, -25, 0)); floor(s(48)-.8); shoot(name, (80, -285, 330), (146, 0, 14), 48, 2000, 900)
         elif name == "family":                   # with the R46 on the next track; the M3s as in 2001
             car("lirr01", 9821, at=(0, -26, 0)); car("lirr01", 9822, at=(2*s(L + 8.7) + 1, -26, 0), turned=True)
             subway("A", 6194, -48, 26); subway("B", 6195, s(896.5) - 45, 26)
             for y in (-26, 26): track(-300, 800, y)
             floor(-4); shoot(name, (-222, -185, 82), (38, 0, 13), 54, 2000, 1000)
         elif name == "exploded":
-            trucks(); under(True, at=(0, 0, 24)); inside(True, 8, at=(0, 0, 54)); shell("lirr", 9773, at=(0, 0, 94)); floor(-.72)
+            trucks(); under(9773, at=(0, 0, 24)); inside(9773, 8, at=(0, 0, 54)); shell("lirr", 9773, at=(0, 0, 94)); floor(-.72)
             shoot(name, (-50, -530, 205), (146, 0, 62), 58, 1800, 1200)
         elif name == "interior":                 # even car behind, odd car in front
-            inside(False, at=(0, 24, 0)); inside(True, at=(0, -24, 0)); floor(s(48)-.8); shoot(name, (60, -285, 330), (146, 0, 14), 48, 2000, 900)
+            inside(9774, at=(0, 24, 0)); inside(9773, at=(0, -24, 0)); floor(s(48)-.8); shoot(name, (60, -285, 330), (146, 0, 14), 48, 2000, 900)
         elif name == "truck":                    # and a wheelset that screws together, taken apart
             truck(at=(-6, 4, 0)); floor(-.72)
             for f, mat in (("rod", DARK), ("disks", STEEL), ("screws", STEEL)): part(os.path.join(tmp, f + ".stl"), mat, at=(31, 0, 4.8))

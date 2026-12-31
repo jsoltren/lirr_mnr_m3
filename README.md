@@ -1,8 +1,11 @@
-# Long Island Rail Road M3, HO scale (1:87.1)
+# Long Island Rail Road M3 and Metro-North M2, HO scale (1:87.1)
 
 ![A married pair of LIRR M3s, 9773 and 9774, with paint and decals](docs/train.jpg)
 
-`m3.scad` is the parametric source. A married pair is two cars, coupled blind end to blind end, and they share everything but two parts:
+Two models that share their body, trucks and wheels: the **M3** of the Long Island Rail Road (and, as the M3A, of Metro-North), and the New Haven Line's **[M2](#the-m2-and-its-bar-car)**, with pantograph,
+and with a bar car. There are [decals](#decals-and-paint) for every livery of each.
+
+`m3.scad` is the parametric source of the M3. A married pair is two cars, coupled blind end to blind end, and they share everything but two parts:
 
 | | Even-numbered car | Odd-numbered car |
 |---|---|---|
@@ -23,6 +26,7 @@ The M3 in its LIRR look of about 2001, next to its older sibling: the [NYC Subwa
 | File in `stl/` | Qty per car | What it is | Size (mm) |
 |---|---|---|---|
 | `shell` | 1 | body with its ceiling and luggage racks built in, open windows | 296 long; 230 x 230 on the bed |
+| `shell_no_headlight` | 1 | instead of `shell`: for the LIRR's cars as delivered, and for Metro-North's M3A with the round headlight, `m2_headlight` | the same |
 | `interior_front` | 1 | front half of the interior, the same in every car: seats, partitions, both cabs | 144 x 29 |
 | `interior_rear_even` | 1 | even cars: rear half of the interior | 144 x 29 |
 | `interior_rear_odd_lav` | 1 | odd cars, instead of `interior_rear_even`: lavatory in the right rear corner | 144 x 29 |
@@ -43,6 +47,35 @@ knuckle couplers (Kadee type) with M2 screws, and clear sheet for the windows.
 
 The pictures are computer renderings of the STLs, painted, with the decals on and clear sheet in the windows. Couplers are not shown.
 
+## The M2 and its bar car
+![A Connecticut pair of M2s as rebuilt, the even car with its pantograph](docs/m2.jpg)
+
+The M2 "Cosmopolitan" of 1973 came before the M3: 244 cars for the New Haven Line, which runs from Grand Central on third rail and into Connecticut under catenary. New York's MTA and the State of
+Connecticut each bought a part of them. It has the same Budd body, so `m2.scad` takes `m3.scad` and replaces only what differs: the long housing on the roof, the pantograph, the blank plates in the
+middle windows, the underfloor equipment and the interior. **Trucks and wheels are the M3's.**
+
+There are three cars. A pair is an even and an odd one; a bar car takes the place of an odd one.
+
+| File in `stl/` | Even car | Odd car | Bar car |
+|---|---|---|---|
+| Shell | `m2_shell_even` | `m2_shell_odd` | `m2_shell_bar`: no middle windows on the right |
+| Interior, front half | `m2_interior_front_even` | `m2_interior_front_odd_lav` | `m2_interior_front_bar` |
+| Interior, rear half | `m2_interior_rear_even` | `m2_interior_rear_odd_lav`: restroom | `m2_interior_rear_bar` |
+| Chassis | `m2_chassis_even` | `m2_chassis_odd` | `m2_chassis_odd` |
+| Pantograph, two pieces | `m2_pantograph` | - | - |
+| Headlight | `m2_headlight` | `m2_headlight` | `m2_headlight` |
+| Trucks and wheels | `truck`, `wheels` or `wheels_hollow`, 2 of each | the same | the same |
+| Whole car in one piece, to look at | `m2_assembled_even` | - | `m2_assembled_bar` |
+
+- **Assembly** is as for the M3, with the same screws. Then the deck of the pantograph goes on the two pins on the roof and its frame on the four pegs of the insulators, with a little glue. It is folded down.
+- **Headlight:** the cars came without one over the door. `m2_headlight` has three: one to glue on for any livery after the first, and spares. It also fits `shell_no_headlight`.
+- **Height:** the housing on the roof takes the car to 14' 9", 51.6 mm.
+
+![The bar car's interior in front, an odd coach behind](docs/m2_interior.jpg)
+
+**The bar car:** 20 were built in 1974, ten for each owner, all with odd numbers: 8601-8619 (MTA, made into coaches in the 1980s) and 8651-8669 (Connecticut). They were the last bar cars on any commuter
+railroad in the country when they stopped running on May 9, 2014. The model has the 30 ft bar with its shelves and picture on the right side, counters along the walls, and a lounge with benches at each end.
+
 ## Printing
 **Print everything with the 0.4 mm nozzle.** We do, and no part needs a finer one. The 0.12 and 0.16 mm in the table are layer heights, from Bambu Studio's
 profiles for the 0.4 mm nozzle.
@@ -60,6 +93,11 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
 | `shell` | 0.12mm Fine, 3 walls, Arachne, 5 mm outer and inner brim | Tree (auto), on build plate only | 6.8 h | 83 g |
 | `interior_front`, `interior_rear_even` or `interior_rear_odd_lav`, each | 0.12mm Fine, Arachne, 5 mm outer brim | none | 1.7 h | 18 g |
 | `chassis_even` or `chassis_odd_lav` | 0.16mm Optimal, 5 mm outer brim | none | 1.4 h | 34 g |
+| `m2_shell_even`, `m2_shell_odd` or `m2_shell_bar` | as `shell` | as `shell` | 7.0 h | 92 g |
+| the six `m2_interior_...`, each | as `interior_front` | none | 1.1 to 1.8 h | 17 to 19 g |
+| `m2_chassis_even` or `m2_chassis_odd` | as `chassis_even` | none | 1.4 h | 37 g |
+| `m2_pantograph` | 0.12mm Fine | none | 14 min | 1.5 g |
+| `m2_headlight` | 0.12mm Fine; lenses down, as it lies | none | 9 min | 0.5 g |
 | `truck`, each | 0.12mm Fine | none | 19 min | 2.2 g |
 | `wheels`, each | 0.12mm Fine | none; add an outer brim for the two axles | 19 min | 1.7 g |
 | `wheels_hollow`, each | 0.12mm Fine | none; add an outer brim for the two axles | 16 min | 1.5 g |
@@ -72,6 +110,7 @@ Print every part the way its STL lies. The long ones lie diagonally on purpose: 
   With "Support critical regions only" it takes 6.0 h, but the rounded sides of the ceiling get less support.
 - Print one truck and one set of wheels first, to see whether the axles snap in and turn. If they fall out, raise `clip_grip` in `m3.scad` by .04 at a time;
   if they are hard to push in, lower it. It does not change how freely they turn.
+- **The M2's parts print the same way** as their M3 counterparts. The housing on the roof is part of the shell and needs no supports of its own.
 - `assembled` cannot be taken apart, its wheels do not turn, and supports inside it stay there.
 
 ## Putting it together
@@ -151,50 +190,63 @@ before December 30, 2026: the old recesses were 1.5 mm deep and the old axles 17
 The trucks turn 12 degrees each way without touching anything. A 24 in curve needs about 10.
 
 ## Decals and paint
-![The four decal sets: LIRR, LIRR about 2001, Metro-North, Metro-North about 2001](docs/liveries.jpg)
-
-`decals/M3_decals_9773-9774.pdf` has everything for one pair, with spares, at full size. Print it at 100%; the rulers must measure 100 mm.
+Each PDF has everything for one pair, with spares, at full size. Print it at 100%; the rulers must measure 100 mm.
 
 | Page | Print on | What is on it |
 |---|---|---|
-| 1 | clear waterslide film | front MTA logos, METROPOLITAN TRANSPORTATION AUTHORITY, black car numbers, flags and "We serve with pride" |
-| 2 | white waterslide film | yellow front bands with number and lamp holes, side logo panels, number plates, yellow door sills, warning signs, wheelchair signs |
-| 3 | paper | where each one goes, on both sides and both ends of both cars |
-| 4 | paper | paint colors, printing and order of work |
+| 1 | clear waterslide film | names, letters and other markings without white in them |
+| 2 | white waterslide film | front and side bands, logos with white, number plates, signs, a swatch to match paint |
+| 3 | paper | where each one goes, on both sides and the front of both cars |
+| 4 | paper | paint colors, printing, order of work, and how sure each marking is |
 
-For another pair: `python3 decals/decals.py 9945` (either car's number; needs pycairo). Home printers cannot print white, hence the two films.
-The black panel round the engineer's window and the black storm door are paint, not decals: the raised frames leave too narrow a strip.
+Home printers cannot print white, hence the two films. The black or colored panel round the engineer's window and the storm door are paint, not decals: the raised frames leave too narrow a strip.
+
+### M3 and M3A
+![Seven M3s, from the back: LIRR 1985, 1990s, 2001 and since 2009; Metro-North 1984, 2006 and with chevrons](docs/liveries.jpg)
+
+| Railroad, time | File in `decals/` | Look | Another pair |
+|---|---|---|---|
+| LIRR, 1985 | `M3_1985_decals_9837-9838.pdf` | as delivered: blue band all round, two-tone "M", no headlight | `decals_early.py lirr1985 9801` |
+| LIRR, 1990s | `M3_1990s_decals_9883-9884.pdf` | yellow nose, "M" in a blue ball, bare sides | `decals_early.py lirr1990s 9801` |
+| LIRR, about 2001 | `M3_2001_decals_9821-9822.pdf` | yellow nose, MTA logo; also the blue side bands a few cars still had, and flags for after September 11 | `decals_2001.py 9801` |
+| LIRR, since about 2009 | `M3_decals_9773-9774.pdf` | the same nose, logos on the sides, flags, yellow door sills, triangular gap signs | `decals.py 9945` |
+| Metro-North, 1984 | `M3A_1984_decals_8022-8023.pdf` | as delivered: blue band all round, "M" ball, Metro-North Commuter Railroad, no headlight | `decals_early.py mnr1984 8046` |
+| Metro-North, about 2001 | `M3A_2001_decals_8022-8023.pdf` | the same with gap signs and a round headlight, and with the later logos to choose | `decals_mnr_2001.py 8046` |
+| Metro-North, 2006 | `M3A_2006_decals_8022-8023.pdf` | MTA logo on a blue panel, nose still plain | `decals_early.py mnr2006 8046` |
+| Metro-North, last | `M3A_decals_8022-8023.pdf` | blue and white chevrons | `decals_mnr.py 8120` |
 
 ![Cab front with the yellow band, number and logo](docs/front.jpg)
 
-**Metro-North:** `decals/M3A_decals_8022-8023.pdf` dresses the same model as a pair of M3As, laid out the same way: chevrons and logo panel for the front, the blue
-side band with the number, side logos and signs. For another pair: `python3 decals/decals_mnr.py 8120`. The blue round the front windows is paint; page 2 has a
-swatch to match. The model stays an LIRR car in one visible way: twin headlights, where the M3A has a single round one.
+### M2
+![Six M2s, from the back: as delivered, Metro-North from 1983, rebuilt from 2001; of each an MTA car and a Connecticut car](docs/m2_liveries.jpg)
 
-**Metro-North about 2001:** `decals/M3A_2001_decals_8022-8023.pdf` is the look before the chevrons: plain blue nose, "M" in a blue ball, slanted "Metro-North Commuter Railroad".
-It also has the later MTA logos for the front and sides, since some cars may already have had them by then. For another pair: `python3 decals/decals_mnr_2001.py 8046`.
-No dated photo of an M3A from those years was found; page 4 and RESEARCH.md say what it is based on.
+| Time | MTA | State of Connecticut | With a bar car |
+|---|---|---|---|
+| 1973-83, Penn Central and Conrail: red band, no headlight, "M" or state seal | `M2_1973_MTA_decals_8440-8441.pdf` | `M2_1973_CT_decals_8706-8707.pdf` | `M2_1973_MTA_decals_8600-8601.pdf`, `M2_1973_CT_decals_8656-8657.pdf` |
+| from 1983, Metro-North Commuter Railroad: "M" ball or state seal, headlight | `M2_1983_MTA_decals_8440-8441.pdf` | `M2_1983_CT_decals_8706-8707.pdf` | `M2_1983_CT_decals_8656-8657.pdf` |
+| from 2001, rebuilt: red front, chevrons, MTA logo or state seal | `M2_2001_MTA_decals_8440-8441.pdf` | `M2_2001_CT_decals_8706-8707.pdf` | `M2_2001_CT_decals_8668-8669.pdf` |
 
-**LIRR about 2001:** `decals/M3_2001_decals_9821-9822.pdf`: yellow nose, MTA logo on a pale patch, bare sides and door sills, diamond "Watch the Gap" signs, no flags. It also has
-the blue side bands that a few cars still had, and flags for a car after September 11, 2001. For another pair: `python3 decals/decals_2001.py 9883`.
+Connecticut's cars have the state seal where the MTA's have its logo, and CONNECTICUT DEPARTMENT OF TRANSPORTATION over the windows. For another pair: `python3 decals/decals_m2.py 1983 8510`. The number
+tells whose car it is; the 8700s and 8800s were divided, and there `mta` or `ct` at the end decides. The scripts need pycairo.
 
 ## Rebuilding
 
-    python3 tools/build.py              # all STLs and all checks, about 4 minutes
+    python3 tools/build.py              # all STLs and all checks, about 7 minutes
+    python3 tools/build.py --m2         # only the M2, or --m3
     python3 tools/build.py shell        # one part
 
 It needs openscad, numpy and scipy. It checks:
 - **Meshes:** every file is read back and must be closed, with no open or non-manifold edges and the right number of solids. PrusaSlicer gives
   a second opinion if it is installed. Parts must fit the bed, and the assembled car must have the published size.
-- **Fit, for the even and the odd car:** shell, chassis and interior do not touch when assembled, nor at 2 and 15 heights on the way in. Trucks swing 12 degrees each way
+- **Fit, for every car of both models:** shell, chassis and interior do not touch when assembled, nor at 2 and 15 heights on the way in. Trucks swing 12 degrees each way
   with printed (glued, and screwed with the heads in place), R46 and bought wheels. Axles turn freely in the trucks, with every kind of wheel, and fit the recesses in the wheels.
   Screws with 5 mm heads reach their seats, with room for the screwdriver.
 - **Wheels:** tread and flange the same as the R46's, if `../r46` is there.
 - **Interior halves:** together they are exactly the whole tray, in the even and in the odd car.
-- **Controls:** eight cases that must collide, to show that the checks can fail.
+- **Controls:** eleven cases that must collide, to show that the checks can fail.
 
 `python3 docs/pictures.py` redraws the pictures in this file from the STLs and the decals, except the cut through the shell. It needs Blender, OpenSCAD and pycairo,
-and for the family photo also the R46 project in `../r46` or the folder `$R46`. It takes about 5 minutes
+and for the family photo also the R46 project in `../r46` or the folder `$R46`. It takes about 8 minutes
 and renders on the CPU unless you add `--gpu`.
 
 How smooth the curves are is set by `facet_deg` (degrees from one facet to the next) and `$fn`.
@@ -212,11 +264,14 @@ See RESEARCH.md for sources and confidence.
 - Seats are 17 in wide instead of about 19, to clear the shell's thick walls, and solid underneath.
 - Luggage racks reach 11 in out and rise 45 degrees, instead of about 16 in and 18 degrees, to print without supports.
 - Decals follow photos of 9773, 9945, 9946, 9818 and 9825 to about 2 in (0.6 mm). Print too small to read there is drawn as plain lines.
+- **M2:** outside from the maker's brochure drawing and photos. Underfloor: the left side of the odd and the right side of the even car follow the drawing, the left side of the even car a photo; the right side of
+  the odd car is a guess behind its first third. The bar car's interior is measured from photos of 8657; its chassis is the odd coach's, since no photo shows what was under it.
+  The published width of the M2 is 10' 8"; the model keeps the M3's 10' 6".
 - Left out: horns and antenna, wiper, hoses, chains, amber door lights.
 
 ## License
 - **Models and documents** (`stl/`, `docs/`, the PDFs, README and RESEARCH): CC BY 4.0, see `LICENSE`.
 - **Exception:** the report DOT/FRA/ORD-96/01 in `docs/` is a publication of the US Department of Transportation, released to the public. It is not ours to license.
-- **Code** (`m3.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
-- **Not covered:** the logos and names of the MTA, the Long Island Rail Road and Metro-North are trademarks of the Metropolitan Transportation Authority. The decals are
-  for your own models. This project is not connected with or endorsed by the MTA.
+- **Code** (`m3.scad`, `m2.scad` and the Python scripts): MIT, see `LICENSE-CODE`.
+- **Not covered:** the logos and names of the MTA, the Long Island Rail Road and Metro-North are trademarks of the Metropolitan Transportation Authority, and the seal is
+  the State of Connecticut's. The decals are for your own models. This project is not connected with or endorsed by either.

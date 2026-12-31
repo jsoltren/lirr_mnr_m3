@@ -1,6 +1,6 @@
-# LIRR M3 research notes
+# LIRR M3 and Metro-North M2 research notes
 
-Findings behind `m3.scad`, 2026-12-29. Heights are above top of rail (ATR); lengths are from the cab face.
+Findings behind `m3.scad`, 2026-12-29, and `m2.scad`, 2026-12-31: see [The M2](#the-m2). Heights are above top of rail (ATR); lengths are from the cab face.
 HO conversion: mm = inches x 25.4 / 87.1.
 
 Confidence: **W** published figure, **D** the DOT truck report [9], **d** scaled from the Budd brochure drawing, **M** measured from photos, **G** guess or simplification.
@@ -138,7 +138,7 @@ For `decals/decals_2001.py`. Sizes and places are those of the later set, except
 |---|---|---|
 | Nose | yellow band, black number, twin headlight | M1 or M3, September 2002 [o]; 9821, April 2006 [p]. The yellow came to the M1s by the late 1980s and to the M3s too [13] |
 | Front logo | MTA disc on a pale patch, about 40 x 32 | [o]. Without the patch on 9821 [p] and 9779. The patch covers the older M logo |
-| Older front logo | M ball over "Long Island / Rail Road" | 9883 on [2], Mineola, "1990's". Not in the set |
+| Older front logo | M ball over "Long Island / Rail Road" | 9883 on [2], Mineola, "1990's". In the set for the 1990s |
 | Sides | bare steel | 9883 in the 1990s, 9779 in 2007 [2] |
 | Blue side band | on a few cars | Gone from most by 1991 [14]; the M3s that kept it had their original paint [13]. 9804 in a photo on [10] |
 | White number in the band | near the first door | [11] only |
@@ -149,6 +149,22 @@ For `decals/decals_2001.py`. Sizes and places are those of the later set, except
 
 - On the decal the patch is 37 x 29 and its logo 5% smaller, so that it ends above the raised hatch beside the storm door.
 - The black sign, the caution labels and the wheelchair signs of the later set are left out: no early photo shows them. The blind end is taken from the later set.
+
+### LIRR M3 as delivered, and in the 1990s
+For `decals/decals_early.py`. Nearly all of the first is on the builder's photo of 9837 [2], black and white, 1985 or 1986. Scaled with the doors, mouldings and windows of the model.
+
+| Marking, 1985 | Size | Where |
+|---|---|---|
+| Band, blue | between the mouldings | all round, on the nose too; the mouldings are bright |
+| Two-tone "M" | 14 x 12.5 | sides: beside each door, toward the middle of the car, x 294 and 721, z 98; left stroke lighter than the steel, right one darker |
+| The same, dark, with small words under it | 14 x 12 | nose, opposite the engineer, y 36, z 113 |
+| Number, white | 15 x 4 | in the band, x 296, z 71 |
+| METROPOLITAN TRANSPORTATION AUTHORITY, number plate, F | as later | as later |
+
+- No headlight over the storm door, and the window surrounds are one dark panel with the storm door.
+- Guesses: the two blues of the "M", and LONG ISLAND as the words under it, after NEW HAVEN on the M2s. The logo was designed by Peter Muller-Munk Associates in 1968 and replaced in 1994 [16].
+- **1990s:** 9883 at Mineola [2]: yellow nose with the number, "M" in a blue ball about 14 across over two lines of blue words, no band on the side. Only its first few feet are in the picture. The two-tone "M" on
+  the sides is kept from 1985, since [2] says the MTA disc later covered it. Diamonds on the doors from 1990 [2].
 
 ### Metro-North M3A
 For `decals/decals_mnr.py`. Sides from 8023 (left, nearly broadside, 2018), to about 3"; 8121 and 8010 (right) for what differs there. Front from the telephoto view [a] and museum car 8003 [j].
@@ -170,6 +186,10 @@ For `decals/decals_mnr.py`. Sides from 8023 (left, nearly broadside, 2018), to a
 
 - The door sills are bare metal, not yellow. The words METROPOLITAN TRANSPORTATION AUTHORITY and the flags are not there.
 - Blind ends not seen. The left side of an even car not seen.
+
+### Metro-North M3A in 1984 and 2006
+For `decals/decals_early.py`. 1984 is the look of the first row of the next table [10], without the diamonds and the headlight, which came later. 2006 is [k]: blue panel with the white MTA disc beside a black storm
+door, over a plain blue nose. Its sides are not seen; they are those of 8023, with the diamonds of the time.
 
 ### Metro-North M3A about 2001
 For `decals/decals_mnr_2001.py`. No dated photo of an M3A from 1997-2005 was found, so this is put together from other cars and from Rapido's artwork.
@@ -238,6 +258,71 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 - The brackets of the rear truck on 9773 measure within 1" of where the DOT report puts them.
 - What most boxes are is not known, nor how far in they reach (G).
 
+## The M2
+The New Haven Line's M2 "Cosmopolitan", for `m2.scad`: the M3's body, trucks and wheels, and what follows.
+
+### The cars (W)
+- 244 cars, 1973-77, by General Electric with Budd, Canadian Vickers and Avco, for the MTA and the Connecticut Department of Transportation [17]. Penn Central ran them, from 1976 Conrail, from 1983 Metro-North.
+- Third rail, 650 V DC, and catenary, 12.5 or 13.2 kV AC. Length 85' 1 1/2", width 10' 8", roof 13' 0", top of the housing 14' 9", floor 4' 3" [17] [18]. The model keeps the M3's 10' 6" and 48" floor.
+- **Even "A" cars** have the pantograph at the blind end and 120 seats, with the four folding ones beside the cab; **odd "B" cars** the lavatory and 114 seats [18]. The model has 116 in the even car.
+- **Numbers:** 8400-8471 MTA, 8500-8571 Connecticut, 8650-8669 Connecticut's bar cars and their mates, 8700-8747 and 8800-8851 divided. Seen: 8706, 8707, 8741 and 8744 Connecticut; 8440, 8448 and 8846 MTA.
+- **Critical systems rebuilding** 2001-2008 [19]: from then the red front. Last run December 2018. 8706-8707 are at the Danbury Railway Museum.
+- **Bar cars:** 20, built in 1974 as the last of the first order; $436,000 each, 30 ft bar, 180 people with those standing, wood-grain walls with railroad scenes [20]. 8601-8619 (odd) for the MTA, coaches from the
+  1980s; 8651-8669 (odd) for Connecticut, last run May 9, 2014 [21] [22]. That their mates are the even numbers one lower is an assumption.
+
+### Outside (d, from the brochure [4]; P, from photos)
+| Item | Where, inches | From |
+|---|---|---|
+| Middle windows | second and third pane blank on both sides, for the air housings behind; no louver | P |
+| Bar car | no windows in the three middle groups on the right side, all of them on the left | P: 8657 [22], last trip [q] |
+| Housing on the roof | x 176-837 at the foot, 218-802 at the top, z to 177; louvers x 272-742, z 152-169, sloped ends with mesh. Half width 46 at the foot, 38 at z 173 | d; widths P |
+| Pantograph, single arm | deck x 839-988, four insulators at x 854 and 910, y 15; knee at x 970, head at 862 | d, P |
+| Low box, odd cars | x 867-893, z to 162 | d |
+| Marker lights | two, x 77, z 122 and 128 | d |
+| Door light, red | x 508, z 137, one each side | P |
+| Handrails at the doors | at the left of each door as you face it. On the M3 it is ahead of each door | P |
+| Headlight | none when delivered (brochure cover, 1973; Westport, 1980 [r]); later one round lamp, 11" across, z 147 | P |
+
+### Underfloor
+- **Even, right, and odd, left:** the brochure draws them as mirror images. 8744 (right) agrees with it.
+- **Even, left:** a photo of an MTA "844-" car, with the camera solved in plan from the windows (rms 2.4 pixels). Other focal lengths move the boxes by up to 5".
+- **Odd, right:** 8707 at Danbury [s], as far back as the round drum at x 377. Behind it a guess (G).
+- **Moved to fit:** the front ladder on the left side of the even car is 7" ahead of its place, since a shell screw is there. The first box starts at x 225, not 222, so that the wheels can turn.
+- What was under the bar cars is not known. The model gives them the odd coach's chassis.
+
+### Interior
+- **Coaches:** the brochure's plans. Air housings on both sides at x 476-540, 16.5" deep. The odd car is the M3's odd car mirrored: lavatory on the left.
+- **Bar car (P):** 8657 [22], a photo of 2012 [23] and the last trip [q], scaled from the windows, doors and ceiling panels.
+
+| Item | Where, inches |
+|---|---|
+| Bar | right side, x about 352-658, 42 high, both ends turned back to the wall; front at y 7, 6 in the model |
+| Behind it | shelves between two columns, slanted picture in the middle |
+| Counters | along the walls beside the bar, and under the windows across from it, 37 high there, with openings for waste |
+| Lounges | at both ends, x 51-213 and 799-962: benches round three sides, two poles with round tables in each |
+| At the doors | screens, wood below and glass above |
+| Lockers | at the blind end, both sides, x 962-1002 |
+
+  The model's walls are thicker, so bar, aisle and counters are each 1 to 3" narrower. The ends of the bar are good to about 10". No photo shows a lavatory.
+
+### Liveries
+For `decals/decals_m2.py`. Names and logos in the sizes measured for the M3A, which had the same ones.
+
+| | 1973 to 1983 | from 1983 | from 2001 |
+|---|---|---|---|
+| Nose | red band, black round the windows | the same | red panel up to the top of the door, red and white chevrons below |
+| Nose logo, MTA | two-tone "M" 14 x 12 over NEW HAVEN, slate and plum [r] | "M" ball 19, slanted Metro-North Commuter Railroad [m] | white MTA disc, Metro-North Railroad |
+| Nose logo, Connecticut | state seal: no early photo (G) | seal 19, same name; white NO SMOKING under the storm door window, New Canaan 2011 [t] | seal 17, same name in white; 8707 [s] |
+| Sides, MTA | "M" as on M3 9837 (G) | ball 24.5 beside each door toward the middle, name on the other side, 8448 [24] | small MTA disc and name on the outer side of the doors |
+| Sides, Connecticut | seal (G) | seal 24.5 and name, Stamford 1994 [n], New Haven [24] | name as on 8707; disc from other cars (G) |
+| Over the windows | METROPOLITAN TRANSPORTATION AUTHORITY (G) | the same, or CONNECTICUT DEPARTMENT OF TRANSPORTATION, x 342-670 [24] [q] | none |
+| Number in the band | small, low, just ahead of door 1: brochure | 6" high, x 290: 8440, 8846 | 6" high, x 508 |
+| Signs | none | NO SMOKING over the name, telephone and wheelchair at door 1 [n], diamonds on the doors | triangles, orange label |
+
+- **Bar cars** wore the coaches' liveries. 8669 had the red front [25]. On the last trip in 2014 the sides still had the seal and Metro-North Commuter Railroad, with triangular gap signs, and a "Café Car" sign at the door [q].
+- The red of 1980 [r] is brighter and more orange than that of the rebuilt cars. The seal is simplified: vines, ribbon and crest are too small to print.
+- Some early cars are said to have had PENN CENTRAL under the cab window [26]. No photo was found; it is not in the sets.
+
 ## Model engineering
 | Item | Value |
 |---|---|
@@ -267,6 +352,9 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 - None of this has been tried with real wheelsets.
 
 ## Open questions, most useful first
+For the M2: a color photo of an M2's side before 1983, above all of a Connecticut car; the right side of an odd car behind the middle, underfloor; and what was under a bar car.
+
+For the M3:
 1. A dimensioned M1 or M3 drawing. It would settle the skirt and the underfloor boxes. General Steel drawing 35765 would settle the truck.
 2. Whether both louvers are placed as modelled on every car: two photos of one car, one from each side.
 3. The M3's own floor plan, for the seats next to the ducts, and proof that the wheelchair space is in the even cars.
@@ -289,6 +377,17 @@ The truck in the model was redrawn from it. Before that its frame was a guess.
 13. https://railroad.net/first-day-of-m1-service-t157169-15.html (post #1288394)
 14. https://railroad.net/p72-mta-quot-blue-stripe-quot-paint-schemes-t174227.html
 15. https://railroad.net/post201754.html
+16. https://www.nytransitmuseumstore.com/pin-m-logo-dual-color.html
+17. https://en.wikipedia.org/wiki/M2/M4/M6_(railcar)
+18. Brochure "The Cosmopolitan", 1973: `COSMOPOLITAN.png` and [4] on Wikimedia Commons
+19. https://portal.ct.gov/dot/publictrans/office-of-rail/m2
+20. Penn Central Post, March 1974, p. 7, http://www.canadasouthern.com/caso/post/images/post-0374.pdf
+21. https://railroad.net/bar-cars-end-of-an-era-t151855.html, https://en.wikipedia.org/wiki/Bar_car
+22. https://www.untappedcities.com/when-metro-north-had-a-jungle-tiki-bar-car-on-its-trains/ (inside 8657)
+23. https://www.flickr.com/photos/qsctmc295/8172150835/
+24. https://trainweb.us/asamtrak911/proto/mncrcdot.html (8448, and a broadside view of a Connecticut car at New Haven)
+25. https://www.flickr.com/photos/29997762@N05/5365172252
+26. https://railroad.net/metro-north-m2-multiple-unit-cars-t33082.html
 
 Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(railcar). Not copied here; check each page for its license.
 - 9818: `Long Island Rail Road M3 (May 2024).jpg`; 9945 and 9946: `Long Island Rail Road car 9945 (9946), Port Washington, March 21, 2024.jpg`
@@ -305,6 +404,8 @@ Photos on Wikimedia Commons, https://commons.wikimedia.org/wiki/Category:M1/M3_(
 - [i] `Long Island Rail Road car 9945, Port Washington, March 21, 2024.jpg` and the same for 9946
 - [k] `M3-Harmon.jpg`, [l] `Mnrr M1A.jpg`, [m] `MTACDOTpic.jpg`, M2 at New Haven, [n] `MNRR M2 at Stamford, 1994.jpg`
 - [o] `LIRR (39997352).jpg`, September 2002, [p] `Lirr m3.jpg`, 9821, April 2006
+- M2s, in https://commons.wikimedia.org/wiki/Category:M2_(railcar)_of_the_Metro-North_Railroad: [q] `Last of the Metro North Bar Cars` (two photos), [r] `MNRR train at Westport station, July 1980.jpg`,
+  [s] `MNRR M2 at Danbury RR Museum.jpg`, 8707, [t] `Crew attending to derailed Metro North train, New Canaan, CT.jpg`
 
 nycsubway.org's robots.txt disallows `/perl/show` to automated tools, which is where its LIRR photos are. Five wiki pages and three thumbnails were
 fetched, with pauses. Its LIRR galleries are worth browsing by hand, starting at https://www.nycsubway.org/wiki/LIRR_Long_Island_Rail_Road.
